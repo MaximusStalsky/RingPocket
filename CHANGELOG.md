@@ -1,5 +1,11 @@
 # Version history
 
+## 0.5.1 · Seven interface languages
+
+- Choose English, Russian, Spanish, Brazilian Portuguese, German, Simplified Chinese or Japanese on the first screen of Setup. English is preselected. RingPocket starts in the chosen language.
+- Switch languages immediately from Settings in a group or the notification area. Existing group names and shortcuts are preserved.
+- The installer and portable ZIP include user guides in all seven languages.
+
 ## 0.5.0 · First public release
 
 - Standalone Windows 11 x64 project with a per-user installer, portable download, source build, desktop integration tests and checksums.

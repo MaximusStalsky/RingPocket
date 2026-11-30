@@ -15,10 +15,16 @@ try {
 
     $shellCheck = Join-Path $scratch 'ShellCheck.exe'
     $sources = @(Get-ChildItem (Join-Path $root 'src') -Filter '*.cs' | ForEach-Object { $_.FullName })
-    & $compiler /nologo /target:exe /main:ShellCheck /platform:x64 /codepage:65001 "/out:$shellCheck" /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Web.Extensions.dll /r:Microsoft.CSharp.dll $sources (Join-Path $root 'tests\ShellCheck.cs')
+    & $compiler /nologo /target:exe /main:ShellCheck /platform:x64 /codepage:65001 "/out:$shellCheck" "/resource:$(Join-Path $root 'assets\strings.json'),RingPocket.Strings.json" /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Web.Extensions.dll /r:Microsoft.CSharp.dll $sources (Join-Path $root 'tests\ShellCheck.cs')
     if ($LASTEXITCODE) { throw 'ShellCheck compilation failed.' }
     & $shellCheck $scratch
     if ($LASTEXITCODE) { throw 'ShellCheck failed.' }
+
+    $languageCheck = Join-Path $scratch 'LanguageCheck.exe'
+    & $compiler /nologo /target:exe /main:LanguageCheck /platform:x64 /codepage:65001 "/out:$languageCheck" "/resource:$(Join-Path $root 'assets\strings.json'),RingPocket.Strings.json" /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Web.Extensions.dll /r:Microsoft.CSharp.dll $sources (Join-Path $root 'tests\LanguageCheck.cs')
+    if ($LASTEXITCODE) { throw 'LanguageCheck compilation failed.' }
+    & $languageCheck $scratch
+    if ($LASTEXITCODE) { throw 'LanguageCheck failed.' }
 } finally {
     $dir = Get-Item -LiteralPath $scratch
     if ($dir.Parent.FullName -ne [IO.Path]::GetTempPath().TrimEnd('\') -or $dir.Name -notmatch '^RingPocket-check-[0-9a-f]{32}$') { throw 'Unexpected test folder.' }

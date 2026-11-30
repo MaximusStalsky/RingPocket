@@ -54,13 +54,13 @@ internal static class StylePreview
                 bitmap.Save(Path.Combine(dir,"symbol-"+key+".png"),ImageFormat.Png);
             }
             using(var menu=new ContextMenuStrip()) {
-                menu.Items.Add("Изменить");
-                menu.Items.Add("Переименовать…");
-                var icon=new ToolStripMenuItem("Сменить значок"); icon.DropDownItems.Add("Папка");menu.Items.Add(icon);
-                var style=new ToolStripMenuItem("Оформление");style.DropDownItems.Add("Графит");menu.Items.Add(style);
+                menu.Items.Add(UiText.Get("Edit"));
+                menu.Items.Add(UiText.Get("RenameAction"));
+                var icon=new ToolStripMenuItem(UiText.Get("ChangeIcon")); icon.DropDownItems.Add(UiText.Get("Folder"));menu.Items.Add(icon);
+                var style=new ToolStripMenuItem(UiText.Get("Appearance"));style.DropDownItems.Add(UiText.Get("Graphite"));menu.Items.Add(style);
                 menu.Items.Add(new ToolStripSeparator());
-                menu.Items.Add(new ToolStripMenuItem("Поверх остальных окон"){Checked=true});menu.Items.Add("Новая группа");
-                menu.Items.Add(new ToolStripSeparator());menu.Items.Add("Удалить группу");menu.Items.Add("Выход");
+                menu.Items.Add(new ToolStripMenuItem(UiText.Get("AlwaysOnTop")){Checked=true});menu.Items.Add(UiText.Get("NewGroup"));
+                menu.Items.Add(new ToolStripSeparator());menu.Items.Add(UiText.Get("DeleteGroup"));menu.Items.Add(UiText.Get("Exit"));
                 DarkMenu.Apply(menu); menu.PerformLayout(); menu.Size=menu.GetPreferredSize(Size.Empty);
                 using(var image=new Bitmap(menu.Width,menu.Height)) {
                     menu.DrawToBitmap(image,new Rectangle(Point.Empty,menu.Size));

@@ -96,9 +96,9 @@ internal static class Targets {
   EnumWindows(delegate(IntPtr h,IntPtr unused) { int pid,cloaked; GetWindowThreadProcessId(h,out pid); if(!ids.Contains(pid)||!IsWindowVisible(h)||GetWindow(h,4)!=IntPtr.Zero||GetWindowTextLength(h)==0)return true; try { if(DwmGetWindowAttribute(h,14,out cloaked,4)==0 && cloaked!=0)return true; } catch {} found=h; return false; },IntPtr.Zero); return found;
  }
  internal static void Open(string path) {
-  if(String.IsNullOrWhiteSpace(path))throw new ArgumentException("Empty path"); path=Environment.ExpandEnvironmentVariables(path.Trim().Trim('"'));
-  if(!File.Exists(path)&&!Directory.Exists(path))throw new FileNotFoundException("Target not found",path);
-  string target=FocusTarget(path); if(target!=null) { IntPtr h=FindWindow(target); if(h!=IntPtr.Zero) { if(IsIconic(h))ShowWindowAsync(h,9); if(!SetForegroundWindow(h))throw new InvalidOperationException("Windows could not activate the window"); return; } }
+  if(String.IsNullOrWhiteSpace(path))throw new ArgumentException(UiText.Get("EmptyPath")); path=Environment.ExpandEnvironmentVariables(path.Trim().Trim('"'));
+  if(!File.Exists(path)&&!Directory.Exists(path))throw new FileNotFoundException(UiText.Get("TargetNotFound"),path);
+  string target=FocusTarget(path); if(target!=null) { IntPtr h=FindWindow(target); if(h!=IntPtr.Zero) { if(IsIconic(h))ShowWindowAsync(h,9); if(!SetForegroundWindow(h))throw new InvalidOperationException(UiText.Get("ActivationFailed")); return; } }
   var start=new ProcessStartInfo(path){UseShellExecute=true}; string dir=Directory.Exists(path)?path:Path.GetDirectoryName(Path.GetFullPath(path)); if(!String.IsNullOrEmpty(dir))start.WorkingDirectory=dir; Process proc=Process.Start(start); if(proc!=null)proc.Dispose();
  }
 }

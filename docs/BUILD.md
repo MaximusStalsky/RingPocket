@@ -6,7 +6,7 @@ Use 64-bit Windows 11 and Windows PowerShell. Run the following in the root of a
 .\build.ps1
 ```
 
-The script compiles the C# sources, embeds the RP assets, copies the icon used by the self-test, and checks the resulting executable. The application version is set in `src/Version.cs`.
+The script compiles the C# sources, embeds the artwork and seven-language interface catalog, copies the icon used by the self-test, and checks the resulting executable. The application version is set in `src/Version.cs`.
 
 ## Desktop integration tests
 
@@ -14,7 +14,7 @@ Run `scripts\test-desktop.ps1` from an interactive **ordinary user** session wit
 
 ## Package
 
-Install or unpack Inno Setup 6 (release 0.5.0 was packaged with 6.7.4). After building, run:
+Install or unpack Inno Setup 6 (the release uses 6.7.4). After building, run:
 
 ```powershell
 .\scripts\package.ps1 -Compiler 'C:\path\to\ISCC.exe'

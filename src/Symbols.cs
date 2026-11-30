@@ -8,20 +8,20 @@ internal static class Symbols {
  internal static string Label(string key) {
   switch(key) {
    case "folder": return "RingPocket";
-   case "groups": return "Группы";
-   case "docs": return "Документы";
-   case "ai": return "ИИ";
-   case "games": return "Игры";
-   case "software": return "Программы";
-   case "utilities": return "Утилиты";
+   case "groups": return UiText.Get("Groups");
+   case "docs": return UiText.Get("Documents");
+   case "ai": return UiText.Get("AI");
+   case "games": return UiText.Get("Games");
+   case "software": return UiText.Get("Software");
+   case "utilities": return UiText.Get("Utilities");
    case "vpn": return "VPN";
-   default: return "Папка";
+   default: return UiText.Get("Folder");
   }
  }
  internal static string Import(string path) {
-  if(String.IsNullOrEmpty(path) || (!path.EndsWith(".png",StringComparison.OrdinalIgnoreCase) && !path.EndsWith(".ico",StringComparison.OrdinalIgnoreCase))) throw new ArgumentException("Choose a PNG or ICO file.");
-  FileInfo file=new FileInfo(path); if(!file.Exists || file.Length>8*1024*1024)throw new ArgumentException("Image is missing or too large.");
-  using(Image image=Image.FromFile(path)) { if(image.Width<1 || image.Height<1 || image.Width>4096 || image.Height>4096)throw new ArgumentException("Image dimensions are too large."); using(Bitmap b=new Bitmap(256,256,PixelFormat.Format32bppArgb)) using(Graphics g=Graphics.FromImage(b)) using(MemoryStream ms=new MemoryStream()) { g.InterpolationMode=InterpolationMode.HighQualityBicubic; float scale=Math.Min(240f/image.Width,240f/image.Height); float w=image.Width*scale,h=image.Height*scale; g.DrawImage(image,(256-w)/2,(256-h)/2,w,h); b.Save(ms,ImageFormat.Png); return Convert.ToBase64String(ms.ToArray()); } }
+  if(String.IsNullOrEmpty(path) || (!path.EndsWith(".png",StringComparison.OrdinalIgnoreCase) && !path.EndsWith(".ico",StringComparison.OrdinalIgnoreCase))) throw new ArgumentException(UiText.Get("BadIconFormat"));
+  FileInfo file=new FileInfo(path); if(!file.Exists || file.Length>8*1024*1024)throw new ArgumentException(UiText.Get("MissingOrLargeImage"));
+  using(Image image=Image.FromFile(path)) { if(image.Width<1 || image.Height<1 || image.Width>4096 || image.Height>4096)throw new ArgumentException(UiText.Get("ImageDimensions")); using(Bitmap b=new Bitmap(256,256,PixelFormat.Format32bppArgb)) using(Graphics g=Graphics.FromImage(b)) using(MemoryStream ms=new MemoryStream()) { g.InterpolationMode=InterpolationMode.HighQualityBicubic; float scale=Math.Min(240f/image.Width,240f/image.Height); float w=image.Width*scale,h=image.Height*scale; g.DrawImage(image,(256-w)/2,(256-h)/2,w,h); b.Save(ms,ImageFormat.Png); return Convert.ToBase64String(ms.ToArray()); } }
  }
  internal static Bitmap Render(string key,string custom,int size) {
   size=Math.Max(1,Math.Min(1024,size)); Bitmap b=new Bitmap(size,size,PixelFormat.Format32bppArgb);

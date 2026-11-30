@@ -47,7 +47,7 @@ internal sealed class DesktopShortcuts
         if (!IsOnDesktop(source) || string.Equals(source,saved,StringComparison.OrdinalIgnoreCase)) return;
         var attributes = File.GetAttributes(source);
         if ((attributes & (FileAttributes.Directory | FileAttributes.ReparsePoint)) != 0)
-            throw new IOException("Исходный ярлык оставлен на рабочем столе: это точка повторной обработки.");
+            throw new IOException(UiText.Get("ReparseShortcut"));
         using (var handle = CreateFile(source, 0x80010000, 1, IntPtr.Zero, 3, 0x00200000, IntPtr.Zero))
         {
             if (handle.IsInvalid) throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
@@ -57,7 +57,7 @@ internal sealed class DesktopShortcuts
             {
                 if (input.Length != copy.Length || !Equals(Convert.ToBase64String(hash.ComputeHash(input)),
                     Convert.ToBase64String(hash.ComputeHash(copy))))
-                    throw new IOException("Ярлык изменился во время добавления и оставлен на рабочем столе.");
+                    throw new IOException(UiText.Get("ChangedShortcut"));
                 var remove = new Disposition { Delete=1 };
                 if (!SetFileInformationByHandle(handle, 4, ref remove, 1))
                     throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
@@ -68,7 +68,7 @@ internal sealed class DesktopShortcuts
 
     internal string Restore(string source)
     {
-        if (!IsShortcut(source)) throw new IOException("Вернуть можно ярлык .lnk или .url.");
+        if (!IsShortcut(source)) throw new IOException(UiText.Get("RestoreTypeError"));
         string name = Path.GetFileNameWithoutExtension(source), ext = Path.GetExtension(source);
         string staged = Path.Combine(desktop, ".RingPocket-" + Guid.NewGuid().ToString("N") + ".tmp");
         try

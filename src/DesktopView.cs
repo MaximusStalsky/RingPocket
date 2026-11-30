@@ -41,7 +41,7 @@ namespace RingPocketShell
         try {
             object location=0, rootLocation=null; int unused;
             var window=windows.FindWindowSW(ref location,ref rootLocation,8,out unused,1);
-            if(window==null) throw new IOException("Проводник не открыл представление рабочего стола.");
+            if(window==null) throw new IOException(UiText.Get("NoDesktopView"));
             return window;
         } finally { Marshal.ReleaseComObject(windows); }
     }
@@ -69,9 +69,9 @@ namespace RingPocketShell
             ((IShellBrowser)browser).QueryActiveShellView(out view);
             folder=(IFolderView)view;
             IntPtr hwnd; view.GetWindow(out hwnd);
-            if(!ClientToScreen(hwnd,ref origin)) throw new IOException("Не удалось определить координаты рабочего стола.");
+            if(!ClientToScreen(hwnd,ref origin)) throw new IOException(UiText.Get("NoDesktopCoordinates"));
             folder.GetSpacing(out spacing);
-            if(spacing.x<=0 || spacing.y<=0) throw new IOException("Не удалось определить сетку рабочего стола.");
+            if(spacing.x<=0 || spacing.y<=0) throw new IOException(UiText.Get("NoDesktopGrid"));
             Marshal.ThrowExceptionForHR(SHGetSpecialFolderLocation(IntPtr.Zero,0,out root));
         } catch { Dispose(); throw; }
     }
@@ -142,7 +142,7 @@ namespace RingPocketShell
             best=candidate; distance=d;
             if(d==0) return best;
         }
-        if(distance==double.MaxValue) throw new IOException("На выбранном мониторе нет свободной ячейки.");
+        if(distance==double.MaxValue) throw new IOException(UiText.Get("NoFreeCell"));
         return best;
     }
 
@@ -150,7 +150,7 @@ namespace RingPocketShell
     {
         int arrange=folder.GetAutoArrange();
         Marshal.ThrowExceptionForHR(arrange);
-        if(arrange==0) throw new IOException("В меню «Вид» рабочего стола включено автоматическое упорядочивание значков.");
+        if(arrange==0) throw new IOException(UiText.Get("AutoArrange"));
         var occupied=new List<Point>();
         IntPtr item=IntPtr.Zero;
         for(int attempt=0;attempt<24;attempt++){
@@ -158,14 +158,14 @@ namespace RingPocketShell
             if(item!=IntPtr.Zero) break;
             Thread.Sleep(35);
         }
-        if(item==IntPtr.Zero) throw new IOException("Проводник ещё не показал возвращённый ярлык.");
+        if(item==IntPtr.Zero) throw new IOException(UiText.Get("ItemNotVisible"));
         try {
             var desired=NearestFree(pointer,occupied);
             folder.SelectAndPositionItems(1,new[]{item},new[]{new POINT(desired.X-origin.x,desired.Y-origin.y)},0x80);
             var actual=ReadPosition(item);
             var area=Screen.FromPoint(pointer).WorkingArea;
             if(!area.Contains(actual) || Math.Abs(actual.X-desired.X)>spacing.x || Math.Abs(actual.Y-desired.Y)>spacing.y)
-                throw new IOException("Проводник не подтвердил позицию ярлыка на выбранном мониторе.");
+                throw new IOException(UiText.Get("PositionNotConfirmed"));
         } finally { Marshal.FreeCoTaskMem(item); }
     }
 

@@ -1,5 +1,5 @@
 ﻿#ifndef AppVersion
-  #define AppVersion "0.5.0"
+  #define AppVersion "0.5.1"
 #endif
 #ifdef TestPackage
   #define AppKey "Orbit.DesktopGroups.SetupCheck"
@@ -7,12 +7,14 @@
   #define Shortcut "{app}\qa-shortcuts\RingPocket"
   #define SetupName "RingPocket-SetupCheck"
   #define InstallDir "{tmp}\RingPocket-SetupCheck"
+  #define SettingsKey "Software\RingPocketSetupCheck"
 #else
   #define AppKey "Orbit.DesktopGroups"
   #define MenuKey "Software\Classes\DesktopBackground\Shell\OrbitRadialMenu"
   #define Shortcut "{userprograms}\RingPocket"
   #define SetupName "RingPocket-Setup-" + AppVersion + "-x64"
   #define InstallDir "{localappdata}\Programs\RingPocket"
+  #define SettingsKey "Software\RingPocket"
 #endif
 [Setup]
 AppId={#AppKey}
@@ -41,17 +43,45 @@ UninstallDisplayIcon={app}\RingPocket.exe
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
+ShowLanguageDialog=yes
+LanguageDetectionMethod=none
+UsePreviousLanguage=no
 [Languages]
-Name: "russian"; MessagesFile: "compiler:Languages\Russian.isl"
 Name: "english"; MessagesFile: "compiler:Default.isl"
+Name: "russian"; MessagesFile: "compiler:Languages\Russian.isl"
+Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"
+Name: "brazilianportuguese"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
+Name: "german"; MessagesFile: "compiler:Languages\German.isl"
+Name: "chinesesimplified"; MessagesFile: "ChineseSimplified.isl"
+Name: "japanese"; MessagesFile: "compiler:Languages\Japanese.isl"
 [CustomMessages]
-russian.CreateGroup=Создать круговую группу
+russian.CreateGroup=Создать группу RingPocket
 english.CreateGroup=Create a RingPocket group
+spanish.CreateGroup=Crear un grupo de RingPocket
+brazilianportuguese.CreateGroup=Criar um grupo RingPocket
+german.CreateGroup=RingPocket-Gruppe erstellen
+chinesesimplified.CreateGroup=创建 RingPocket 组
+japanese.CreateGroup=RingPocket グループを作成
+english.LanguageCode=en
+russian.LanguageCode=ru
+spanish.LanguageCode=es
+brazilianportuguese.LanguageCode=pt-BR
+german.LanguageCode=de
+chinesesimplified.LanguageCode=zh-CN
+japanese.LanguageCode=ja
 [Files]
 Source: "..\build\RingPocket.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\build\RingPocket.ico"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\docs\README.ru.md"; DestDir: "{app}\docs"; Flags: ignoreversion
+Source: "..\docs\README.es.md"; DestDir: "{app}\docs"; Flags: ignoreversion
+Source: "..\docs\README.pt-BR.md"; DestDir: "{app}\docs"; Flags: ignoreversion
+Source: "..\docs\README.de.md"; DestDir: "{app}\docs"; Flags: ignoreversion
+Source: "..\docs\README.zh-CN.md"; DestDir: "{app}\docs"; Flags: ignoreversion
+Source: "..\docs\README.ja.md"; DestDir: "{app}\docs"; Flags: ignoreversion
+Source: "..\docs\layouts.png"; DestDir: "{app}\docs"; Flags: ignoreversion
+Source: "..\assets\RingPocket-hub.png"; DestDir: "{app}\assets"; Flags: ignoreversion
 #ifndef TestPackage
 [InstallDelete]
 Type: files; Name: "{app}\Orbit.exe"; Check: IsLegacyInstall
@@ -61,12 +91,14 @@ Type: files; Name: "{userprograms}\Orbit — круговое меню.lnk"; Che
 [Icons]
 Name: "{#Shortcut}"; Filename: "{app}\RingPocket.exe"
 [Registry]
+Root: HKCU; Subkey: "{#SettingsKey}"; ValueType: string; ValueName: "Language"; ValueData: "{cm:LanguageCode}"
 Root: HKCU; Subkey: "{#MenuKey}"; ValueType: string; ValueName: ""; ValueData: "{cm:CreateGroup}"; Flags: uninsdeletekey
 Root: HKCU; Subkey: "{#MenuKey}"; ValueType: string; ValueName: "Icon"; ValueData: """{app}\RingPocket.exe"",0"
 Root: HKCU; Subkey: "{#MenuKey}"; ValueType: string; ValueName: "Owner"; ValueData: "Orbit.DesktopGroups"
 Root: HKCU; Subkey: "{#MenuKey}\command"; ValueType: string; ValueName: ""; ValueData: """{app}\RingPocket.exe"" --new-group"
 #ifndef TestPackage
 [Run]
+Filename: "{app}\RingPocket.exe"; Parameters: "--exit"; Flags: runhidden waituntilterminated
 Filename: "{app}\RingPocket.exe"; Description: "{cm:LaunchProgram,RingPocket}"; Flags: postinstall nowait skipifsilent runasoriginaluser
 #endif
 [Code]

@@ -19,7 +19,7 @@ internal static class Program
         using (var identity=WindowsIdentity.GetCurrent())
             if (!new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator)) return false;
         if (args.Contains(desktopLaunch))
-            throw new InvalidOperationException("RingPocket снова запущен с правами администратора. Проверьте параметр «Запускать от имени администратора» в свойствах программы.");
+            throw new InvalidOperationException(UiText.Get("ElevatedAgain"));
         // Preserve the original quoting of paths and arguments when handing off.
         string command=Environment.CommandLine;
         bool quoted=false;
@@ -39,15 +39,16 @@ internal static class Program
         try
         {
             SetProcessDpiAwarenessContext(new IntPtr(-4));
+            int option = Array.IndexOf(args, "--test-dir");
+            string directory = demo ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Orbit\Demo")
+                : test ? Path.GetFullPath(args[option + 1])
+                : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Orbit");
+            UiText.Initialize(test ? directory : null);
             Point? createAt=args.Contains("--new-group") ? (Point?)Cursor.Position : null;
             if (verify) { Checks.Run(); return 0; }
             int export = Array.IndexOf(args, "--render-styles");
             if (export >= 0) { Application.EnableVisualStyles(); StylePreview.Export(args[export+1]); return 0; }
             if (!args.Contains("--exit") && !args.Contains("--quit-test") && HandOffElevatedLaunch(args)) return 0;
-            int option = Array.IndexOf(args, "--test-dir");
-            string directory = demo ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Orbit\Demo")
-                : test ? Path.GetFullPath(args[option + 1])
-                : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Orbit");
             string prefix;
             using (var sha = SHA256.Create())
                 prefix = @"Local\PCHelper.Orbit2." + BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(directory.ToUpperInvariant()))).Substring(0, 29);
@@ -68,7 +69,7 @@ internal static class Program
                     }
                     else if(createAt.HasValue) {
                         if(!CreationReceiver.Send(prefix,createAt.Value))
-                            throw new InvalidOperationException("Не удалось передать команду создания группы запущенной версии.");
+                            throw new InvalidOperationException(UiText.Get("CreateCommandFailed"));
                     }
                     else reveal.Release();
                     return 0;
@@ -85,7 +86,7 @@ internal static class Program
         catch (Exception ex)
         {
             if (test || verify) Console.Error.WriteLine(ex);
-            else MessageBox.Show(ex.Message, "Круговое меню", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            else UiText.Alert(ex.Message, "RingPocket");
             return 1;
         }
     }
