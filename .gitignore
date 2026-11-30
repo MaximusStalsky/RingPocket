@@ -1,0 +1,13 @@
+/build/
+/dist/
+/Дизайн/
+/Прототипы/
+/Релизы/
+*.lnk
+*.pdb
+*.exe
+*.zip
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+__pycache__/

@@ -1,0 +1,14 @@
+name: Build and verify
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Build Windows executable and run self-test
+        shell: powershell
+        run: .\build.ps1
+      - name: Validate project history
+        run: python scripts/project_db.py check

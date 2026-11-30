@@ -1,0 +1,276 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using System.Windows.Forms;
+using Microsoft.Win32;
+
+internal sealed class Host : ApplicationContext
+{
+    readonly Dictionary<string, GroupWindow> windows = new Dictionary<string, GroupWindow>();
+    readonly Store store;
+    readonly DesktopShortcuts desktop;
+    internal Icon AppIcon { get { return appIcon; } }
+    readonly ShortcutLibrary links;
+    readonly Control dispatcher = new Control();
+    readonly NotifyIcon tray;
+    readonly Icon appIcon;
+    readonly ContextMenuStrip trayMenu = new ContextMenuStrip();
+    readonly List<RegisteredWaitHandle> listeners = new List<RegisteredWaitHandle>();
+    List<Group> groups;
+    bool stopping;
+    internal bool IsTest { get; private set; }
+
+    internal Host(string directory, bool test, Point? createAt, Semaphore[] signals, string desktopDirectory = null)
+    {
+        IsTest = test;
+        store = new Store(directory);
+        links = new ShortcutLibrary(directory);
+        desktop = new DesktopShortcuts(desktopDirectory ?? Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory));
+        bool existing=store.Exists;
+        groups=existing ? store.Read() : new List<Group>();
+        if(!existing && test && !createAt.HasValue) groups.Add(FirstGroup());
+        var legacy=groups.Where(g=>string.IsNullOrEmpty(g.Display)).ToList();
+        if(legacy.Count>0){
+            var screen=GroupPlacement.LegacyScreen();
+            foreach(var g in legacy) g.Display=screen.DeviceName;
+        }
+        if(legacy.Count>0 || (!existing && !createAt.HasValue)) store.Write(groups);
+        IntPtr handle = dispatcher.Handle;
+        appIcon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        Point trayPoint=Point.Empty;
+        trayMenu.Opening+=delegate { trayPoint=Cursor.Position; };
+        trayMenu.Items.Add("Создать круговую группу", null, delegate { NewGroup(trayPoint); });
+        trayMenu.Items.Add("Показать группы", null, delegate { Reveal(); });
+        trayMenu.Items.Add(SettingsMenu());
+        trayMenu.Items.Add(new ToolStripSeparator());
+        trayMenu.Items.Add("Выход", null, delegate { Exit(); });
+        DarkMenu.Apply(trayMenu);
+        tray = new NotifyIcon { Icon = appIcon, Text = test ? "RingPocket · тест" : "RingPocket",
+                                ContextMenuStrip = trayMenu, Visible = true };
+        tray.DoubleClick += delegate { Reveal(); };
+        foreach (var group in groups) Display(group);
+        SystemEvents.DisplaySettingsChanged += ScreensChanged;
+        Listen(signals[0], NewGroup);
+        Listen(signals[1], Reveal);
+        Listen(signals[2], Exit);
+        if (createAt.HasValue) NewGroup(createAt.Value);
+    }
+
+    internal ToolStripMenuItem SettingsMenu()
+    {
+        var settings = new ToolStripMenuItem("Настройки");
+        var move = new ToolStripMenuItem("Переносить ярлыки с рабочего стола в группу");
+        settings.DropDownOpening += delegate { move.Checked = store.MoveDesktopShortcuts; };
+        move.Click += delegate {
+            bool previous = store.MoveDesktopShortcuts;
+            store.MoveDesktopShortcuts = !previous;
+            if (!Save(groups)) store.MoveDesktopShortcuts = previous;
+            move.Checked = store.MoveDesktopShortcuts;
+        };
+        settings.DropDownItems.Add(move);
+        return settings;
+    }
+
+    Group FirstGroup()
+    {
+        var screen = Screen.FromPoint(Cursor.Position);
+        var area = screen.WorkingArea;
+        var group=new Group { Name="Демонстрационная группа", Symbol="folder", Display=screen.DeviceName,
+                            X=area.Width/2, Y=area.Height-260 };
+        group.Items.AddRange(StylePreview.Examples());
+        return group;
+    }
+
+    void Listen(WaitHandle signal, Action action)
+    {
+        listeners.Add(ThreadPool.RegisterWaitForSingleObject(signal, delegate {
+            if (dispatcher.IsDisposed || !dispatcher.IsHandleCreated) return;
+            try { dispatcher.BeginInvoke((Action)delegate { if (!stopping) action(); }); }
+            catch (InvalidOperationException) { /* Message loop has exited. */ }
+        }, null, Timeout.Infinite, false));
+    }
+
+    void Display(Group g)
+    {
+        var window = new GroupWindow(this, g);
+        windows.Add(g.Id, window);
+    }
+
+    void ScreensChanged(object sender, EventArgs args)
+    {
+        if (dispatcher.IsDisposed || !dispatcher.IsHandleCreated) return;
+        try { dispatcher.BeginInvoke((Action)delegate {
+            if (stopping) return;
+            foreach (var window in windows.Values)
+            {
+                window.Reposition();
+            }
+        }); }
+        catch (InvalidOperationException) { }
+    }
+
+    void Reveal()
+    {
+        if (groups.Count == 0) { NewGroup(); return; }
+        foreach (var window in windows.Values) { window.Show(); window.BringToFront(); }
+    }
+
+    bool Save(List<Group> next)
+    {
+        try { store.Write(next); groups = next; return true; }
+        catch (Exception ex) { MessageBox.Show(ex.Message, "Сохранение группы", MessageBoxButtons.OK, MessageBoxIcon.Error); return false; }
+    }
+
+    internal bool Commit(Group changed)
+    {
+        return Commit(changed,false,false);
+    }
+
+    bool Commit(Group changed,bool shortcutEdit,bool showLastPage)
+    {
+        int i = groups.FindIndex(g => g.Id == changed.Id);
+        if (i < 0) return false;
+        var next = new List<Group>(groups);
+        next[i] = changed;
+        var previous = groups[i].Items;
+        if (!Save(next)) return false;
+        links.DiscardUnused(previous, groups);
+        if (shortcutEdit) windows[changed.Id].RefreshEditedShortcuts(changed,showLastPage);
+        else windows[changed.Id].RefreshGroup(changed);
+        return true;
+    }
+
+    internal bool RestoreItem(Group group, int index, Point? dropPoint)
+    {
+        if (index < 0 || index >= group.Items.Count) return false;
+        string target;
+        try { target=desktop.Restore(group.Items[index]); }
+        catch (Exception ex) { MessageBox.Show(ex.Message, "Возврат ярлыка на рабочий стол"); return false; }
+        if (dropPoint.HasValue) {
+            var point=dropPoint.Value;
+            var thread=new Thread(delegate() {
+                try { using(var view=new RingPocketShell.DesktopView()) view.Place(target,point); }
+                catch(Exception ex) {
+                    try { dispatcher.BeginInvoke((Action)delegate {
+                        if (!stopping) MessageBox.Show(ex.Message, "Ярлык возвращён на рабочий стол");
+                    }); } catch(InvalidOperationException) { }
+                }
+            });
+            thread.IsBackground=true; thread.SetApartmentState(ApartmentState.STA); thread.Start();
+        }
+        return RemoveItem(group,index);
+    }
+
+    internal bool RemoveItem(Group group,int index)
+    {
+        if(index<0 || index>=group.Items.Count) return false;
+        var changed=group.Copy();
+        changed.Items.RemoveAt(index);
+        return Commit(changed,DesktopShortcuts.IsShortcut(group.Items[index]),false);
+    }
+
+    internal bool AddDropped(Group group, IEnumerable<string> paths,out bool shortcutEdit)
+    {
+        shortcutEdit=false;
+        var changed = group.Copy();
+        var seen = new HashSet<string>(changed.Items, StringComparer.OrdinalIgnoreCase);
+        var added = new List<string>();
+        var originals = new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
+        try
+        {
+            foreach (string input in paths)
+            {
+                if (string.IsNullOrWhiteSpace(input)) continue;
+                string path = Path.GetFullPath(input);
+                if (!DesktopShortcuts.IsShortcut(path) || !File.Exists(path)) continue;
+                string entry = links.Import(path);
+                if (store.MoveDesktopShortcuts && desktop.IsOnDesktop(path) &&
+                    !string.Equals(entry,path,StringComparison.OrdinalIgnoreCase)) originals[path]=entry;
+                if (seen.Add(entry)) { changed.Items.Add(entry); added.Add(entry); }
+            }
+            if (added.Count == 0 && originals.Count == 0) return false;
+            shortcutEdit = added.All(DesktopShortcuts.IsShortcut);
+            if (added.Count > 0 && !Commit(changed, shortcutEdit, true)) return false;
+            var referenced = new HashSet<string>(groups.SelectMany(g => g.Items),StringComparer.OrdinalIgnoreCase);
+            var errors = new List<string>();
+            foreach (var pair in originals)
+            {
+                if (referenced.Contains(pair.Key) || !referenced.Contains(pair.Value)) continue;
+                try { desktop.RetireOriginal(pair.Key, pair.Value); }
+                catch (Exception ex) { errors.Add(Path.GetFileName(pair.Key) + " — " + ex.Message); }
+            }
+            if (errors.Count > 0) MessageBox.Show(string.Join(Environment.NewLine,errors),
+                "Ярлыки добавлены. Оригиналы остались на рабочем столе");
+            return true;
+        }
+        catch (Exception ex) { MessageBox.Show(ex.Message, "Добавление в группу"); return false; }
+        finally { links.DiscardUnused(added, groups); }
+    }
+
+    internal void NewGroup()
+    {
+        NewGroup(Cursor.Position);
+    }
+
+    internal void NewGroup(Point cursor)
+    {
+        var screen=Screen.FromPoint(cursor);
+        Rectangle area = screen.WorkingArea;
+        Point preferred=new Point(cursor.X-area.Left,cursor.Y-area.Top);
+        var pos = FreeSpot(area.Size, preferred, groups.Where(g=>GroupPlacement.Resolve(g).DeviceName==screen.DeviceName).ToList());
+        int n = 1;
+        while (groups.Any(g => g.Name == "Группа " + n)) n++;
+        var fresh = new Group { Name = "Группа " + n, Display=screen.DeviceName, X = pos.X, Y = pos.Y };
+        var next = new List<Group>(groups) { fresh };
+        if (!Save(next)) return;
+        Display(fresh);
+    }
+
+    internal static Point FreeSpot(Size area, Point preferred, List<Group> existing)
+    {
+        int gap = Fan.Hub * 2 + 8;
+        Point best = Point.Empty;
+        double distance = double.MaxValue;
+        int maxX = area.Width - Fan.Hub - 3, maxY = area.Height - Fan.Hub - 3;
+        preferred = new Point(Math.Max(Fan.Hub + 3, Math.Min(maxX, preferred.X)),
+                              Math.Max(Fan.Hub + 3, Math.Min(maxY, preferred.Y)));
+        if (existing.All(g => Math.Abs((long)g.X - preferred.X) >= gap || Math.Abs((long)g.Y - preferred.Y) >= gap))
+            return preferred;
+        for (int y = Fan.Hub + 3; y <= maxY; y += gap)
+        for (int x = Fan.Hub + 3; x <= maxX; x += gap)
+        {
+            if (existing.Any(g => Math.Abs((long)g.X - x) < gap && Math.Abs((long)g.Y - y) < gap)) continue;
+            double dx = x - preferred.X, dy = y - preferred.Y, d = dx * dx + dy * dy;
+            if (d < distance) { distance = d; best = new Point(x, y); }
+        }
+        return distance < double.MaxValue ? best : preferred;
+    }
+
+    internal void Delete(Group group)
+    {
+        if (MessageBox.Show("Удалить группу «" + group.Name + "»? Сохранённые только в этой группе копии ярлыков будут удалены.", "Круговое меню",
+                            MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+        if (!Save(groups.Where(g => g.Id != group.Id).ToList())) return;
+        links.DiscardUnused(group.Items, groups);
+        windows[group.Id].Dispose();
+        windows.Remove(group.Id);
+    }
+
+    internal void Exit()
+    {
+        if (stopping) return;
+        stopping = true;
+        SystemEvents.DisplaySettingsChanged -= ScreensChanged;
+        foreach (var registration in listeners) registration.Unregister(null);
+        tray.Visible = false;
+        tray.Dispose();
+        trayMenu.Dispose();
+        appIcon.Dispose();
+        foreach (var window in windows.Values) window.Dispose();
+        dispatcher.Dispose();
+        ExitThread();
+    }
+}
