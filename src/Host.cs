@@ -42,13 +42,13 @@ internal sealed class Host : ApplicationContext
         appIcon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         Point trayPoint=Point.Empty;
         trayMenu.Opening+=delegate { trayPoint=Cursor.Position; };
-        trayMenu.Items.Add("Создать круговую группу", null, delegate { NewGroup(trayPoint); });
-        trayMenu.Items.Add("Показать группы", null, delegate { Reveal(); });
+        trayMenu.Items.Add(UiText.Get("CreateGroup"), null, delegate { NewGroup(trayPoint); });
+        trayMenu.Items.Add(UiText.Get("ShowGroups"), null, delegate { Reveal(); });
         trayMenu.Items.Add(SettingsMenu());
         trayMenu.Items.Add(new ToolStripSeparator());
-        trayMenu.Items.Add("Выход", null, delegate { Exit(); });
+        trayMenu.Items.Add(UiText.Get("Exit"), null, delegate { Exit(); });
         DarkMenu.Apply(trayMenu);
-        tray = new NotifyIcon { Icon = appIcon, Text = test ? "RingPocket · тест" : "RingPocket",
+        tray = new NotifyIcon { Icon = appIcon, Text = test ? UiText.Get("TestTray") : "RingPocket",
                                 ContextMenuStrip = trayMenu, Visible = true };
         tray.DoubleClick += delegate { Reveal(); };
         foreach (var group in groups) Display(group);
@@ -61,8 +61,8 @@ internal sealed class Host : ApplicationContext
 
     internal ToolStripMenuItem SettingsMenu()
     {
-        var settings = new ToolStripMenuItem("Настройки");
-        var move = new ToolStripMenuItem("Переносить ярлыки с рабочего стола в группу");
+        var settings = new ToolStripMenuItem(UiText.Get("Settings"));
+        var move = new ToolStripMenuItem(UiText.Get("MoveShortcuts"));
         settings.DropDownOpening += delegate { move.Checked = store.MoveDesktopShortcuts; };
         move.Click += delegate {
             bool previous = store.MoveDesktopShortcuts;
@@ -71,14 +71,42 @@ internal sealed class Host : ApplicationContext
             move.Checked = store.MoveDesktopShortcuts;
         };
         settings.DropDownItems.Add(move);
+        var language = new ToolStripMenuItem(UiText.Get("Language"));
+        for (int i = 0; i < UiText.Codes.Length; i++) {
+            string code = UiText.Codes[i];
+            var choice = new ToolStripMenuItem(UiText.Names[i]) { Checked = code == UiText.Current, Tag = code };
+            choice.Click += delegate {
+                try { UiText.Set(code); }
+                catch (Exception ex) { UiText.Alert(ex.Message, UiText.Get("Settings")); }
+                RefreshTray();
+            };
+            language.DropDownItems.Add(choice);
+        }
+        language.DropDownOpening += delegate {
+            foreach (ToolStripMenuItem choice in language.DropDownItems) choice.Checked = (string)choice.Tag == UiText.Current;
+        };
+        settings.DropDownOpening += delegate {
+            move.Text = UiText.Get("MoveShortcuts");
+            language.Text = UiText.Get("Language");
+        };
+        settings.DropDownItems.Add(language);
         return settings;
+    }
+
+    void RefreshTray()
+    {
+        trayMenu.Items[0].Text = UiText.Get("CreateGroup");
+        trayMenu.Items[1].Text = UiText.Get("ShowGroups");
+        trayMenu.Items[2].Text = UiText.Get("Settings");
+        trayMenu.Items[4].Text = UiText.Get("Exit");
+        if (IsTest) tray.Text = UiText.Get("TestTray");
     }
 
     Group FirstGroup()
     {
         var screen = Screen.FromPoint(Cursor.Position);
         var area = screen.WorkingArea;
-        var group=new Group { Name="Демонстрационная группа", Symbol="folder", Display=screen.DeviceName,
+        var group=new Group { Name=UiText.Get("DemoGroup"), Symbol="folder", Display=screen.DeviceName,
                             X=area.Width/2, Y=area.Height-260 };
         group.Items.AddRange(StylePreview.Examples());
         return group;
@@ -121,7 +149,7 @@ internal sealed class Host : ApplicationContext
     bool Save(List<Group> next)
     {
         try { store.Write(next); groups = next; return true; }
-        catch (Exception ex) { MessageBox.Show(ex.Message, "Сохранение группы", MessageBoxButtons.OK, MessageBoxIcon.Error); return false; }
+        catch (Exception ex) { UiText.Alert(ex.Message, UiText.Get("SaveGroupError")); return false; }
     }
 
     internal bool Commit(Group changed)
@@ -148,14 +176,14 @@ internal sealed class Host : ApplicationContext
         if (index < 0 || index >= group.Items.Count) return false;
         string target;
         try { target=desktop.Restore(group.Items[index]); }
-        catch (Exception ex) { MessageBox.Show(ex.Message, "Возврат ярлыка на рабочий стол"); return false; }
+        catch (Exception ex) { UiText.Alert(ex.Message, UiText.Get("RestoreDesktop")); return false; }
         if (dropPoint.HasValue) {
             var point=dropPoint.Value;
             var thread=new Thread(delegate() {
                 try { using(var view=new RingPocketShell.DesktopView()) view.Place(target,point); }
                 catch(Exception ex) {
                     try { dispatcher.BeginInvoke((Action)delegate {
-                        if (!stopping) MessageBox.Show(ex.Message, "Ярлык возвращён на рабочий стол");
+                        if (!stopping) UiText.Alert(ex.Message, UiText.Get("RestoredDesktop"));
                     }); } catch(InvalidOperationException) { }
                 }
             });
@@ -202,11 +230,11 @@ internal sealed class Host : ApplicationContext
                 try { desktop.RetireOriginal(pair.Key, pair.Value); }
                 catch (Exception ex) { errors.Add(Path.GetFileName(pair.Key) + " — " + ex.Message); }
             }
-            if (errors.Count > 0) MessageBox.Show(string.Join(Environment.NewLine,errors),
-                "Ярлыки добавлены. Оригиналы остались на рабочем столе");
+            if (errors.Count > 0) UiText.Alert(string.Join(Environment.NewLine,errors),
+                UiText.Get("OriginalsRemain"));
             return true;
         }
-        catch (Exception ex) { MessageBox.Show(ex.Message, "Добавление в группу"); return false; }
+        catch (Exception ex) { UiText.Alert(ex.Message, UiText.Get("AddToGroup")); return false; }
         finally { links.DiscardUnused(added, groups); }
     }
 
@@ -222,8 +250,8 @@ internal sealed class Host : ApplicationContext
         Point preferred=new Point(cursor.X-area.Left,cursor.Y-area.Top);
         var pos = FreeSpot(area.Size, preferred, groups.Where(g=>GroupPlacement.Resolve(g).DeviceName==screen.DeviceName).ToList());
         int n = 1;
-        while (groups.Any(g => g.Name == "Группа " + n)) n++;
-        var fresh = new Group { Name = "Группа " + n, Display=screen.DeviceName, X = pos.X, Y = pos.Y };
+        while (groups.Any(g => g.Name == UiText.Format("NumberedGroup", n))) n++;
+        var fresh = new Group { Name = UiText.Format("NumberedGroup", n), Display=screen.DeviceName, X = pos.X, Y = pos.Y };
         var next = new List<Group>(groups) { fresh };
         if (!Save(next)) return;
         Display(fresh);
@@ -251,8 +279,7 @@ internal sealed class Host : ApplicationContext
 
     internal void Delete(Group group)
     {
-        if (MessageBox.Show("Удалить группу «" + group.Name + "»? Сохранённые только в этой группе копии ярлыков будут удалены.", "Круговое меню",
-                            MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+        if (!UiText.Confirm(UiText.Format("DeleteConfirm", group.Name))) return;
         if (!Save(groups.Where(g => g.Id != group.Id).ToList())) return;
         links.DiscardUnused(group.Items, groups);
         windows[group.Id].Dispose();

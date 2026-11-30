@@ -7,7 +7,7 @@ using System.Drawing.Imaging;
 internal static class RingArt
 {
     internal static readonly string[] Styles = { "graphite", "petals", "orbit" };
-    internal static readonly string[] Names = { "Графит", "Лепестки", "Орбита" };
+    internal static string[] Names { get { return new[] { UiText.Get("Graphite"), UiText.Get("Petals"), UiText.Get("Orbit") }; } }
     internal const int Margin = 7;
 
     static PointF Polar(Point c, float radius, double angle)

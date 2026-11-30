@@ -409,7 +409,7 @@ internal sealed class GroupWindow : Form
         if (hit < 0 || hit >= fan.Count) return;
         string target = group.Items[page * Fan.PageSize + hit];
         if (host.IsTest) { AccessibleDescription = target; Text = group.Name + " — " + target; }
-        else try { Targets.Open(target); } catch (Exception ex) { MessageBox.Show(ex.Message, "Не удалось открыть", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+        else try { Targets.Open(target); } catch (Exception ex) { UiText.Alert(ex.Message, UiText.Get("OpenFailed")); }
     }
     void CaptureChanged(object sender, EventArgs e)
     {
@@ -482,14 +482,14 @@ internal sealed class GroupWindow : Form
             int index = page * Fan.PageSize + hit; string label = HoverCaption.NameFor(group.Items[index]);
             menu.Items.Add(new ToolStripMenuItem(label) { Enabled = false });
             if (DesktopShortcuts.IsShortcut(group.Items[index]))
-                menu.Items.Add("Вернуть на рабочий стол", null, delegate { host.RestoreItem(group,index,null); });
-            menu.Items.Add("Удалить из группы", null, delegate { host.RemoveItem(group,index); });
+                menu.Items.Add(UiText.Get("RestoreDesktop"), null, delegate { host.RestoreItem(group,index,null); });
+            menu.Items.Add(UiText.Get("RemoveItem"), null, delegate { host.RemoveItem(group,index); });
         }
         else
         {
-            menu.Items.Add(editing ? "Закрыть редактирование" : "Изменить", null, delegate { editing = !editing; SetExpanded(editing); });
-            menu.Items.Add("Переименовать…", null, delegate { RenameGroup(); });
-            var changeIcon = new ToolStripMenuItem("Сменить значок");
+            menu.Items.Add(editing ? UiText.Get("FinishEditing") : UiText.Get("Edit"), null, delegate { editing = !editing; SetExpanded(editing); });
+            menu.Items.Add(UiText.Get("RenameAction"), null, delegate { RenameGroup(); });
+            var changeIcon = new ToolStripMenuItem(UiText.Get("ChangeIcon"));
             foreach (string key in Symbols.Keys)
             {
                 string selected = key; Bitmap preview = null;
@@ -510,9 +510,9 @@ internal sealed class GroupWindow : Form
                 item.Click += delegate { Group copy = group.Copy(); copy.Symbol = selected; copy.CustomIcon = null; host.Commit(copy); };
                 changeIcon.DropDownItems.Add(item);
             }
-            changeIcon.DropDownItems.Add("Свой PNG / ICO…", null, delegate { ImportIcon(); });
+            changeIcon.DropDownItems.Add(UiText.Get("CustomIconAction"), null, delegate { ImportIcon(); });
             menu.Items.Add(changeIcon);
-            var styleMenu=new ToolStripMenuItem("Оформление");
+            var styleMenu=new ToolStripMenuItem(UiText.Get("Appearance"));
             for(int i=0;i<RingArt.Styles.Length;i++){
                 string key=RingArt.Styles[i];
                 var item=new ToolStripMenuItem(RingArt.Names[i]) {Checked=key==(group.Style??"graphite")};
@@ -522,14 +522,14 @@ internal sealed class GroupWindow : Form
             menu.Items.Add(styleMenu);
             menu.Items.Add(host.SettingsMenu());
             menu.Items.Add(new ToolStripSeparator());
-            var pin = new ToolStripMenuItem("Поверх остальных окон") { Checked = group.Pinned };
+            var pin = new ToolStripMenuItem(UiText.Get("AlwaysOnTop")) { Checked = group.Pinned };
             pin.Click += delegate { Group copy = group.Copy(); copy.Pinned = !copy.Pinned; host.Commit(copy); }; menu.Items.Add(pin);
             Point invokedAt=PointToScreen(p);
-            menu.Items.Add("Новая группа", null, delegate { host.NewGroup(invokedAt); });
-            if (group.Items.Count > Fan.PageSize) { menu.Items.Add("Предыдущая страница", null, delegate { ChangePage(-1); }); menu.Items.Add("Следующая страница", null, delegate { ChangePage(1); }); }
+            menu.Items.Add(UiText.Get("NewGroup"), null, delegate { host.NewGroup(invokedAt); });
+            if (group.Items.Count > Fan.PageSize) { menu.Items.Add(UiText.Get("PreviousPage"), null, delegate { ChangePage(-1); }); menu.Items.Add(UiText.Get("NextPage"), null, delegate { ChangePage(1); }); }
             menu.Items.Add(new ToolStripSeparator());
-            menu.Items.Add("Удалить группу", null, delegate { host.Delete(group); });
-            menu.Items.Add("Выход", null, delegate { host.Exit(); });
+            menu.Items.Add(UiText.Get("DeleteGroup"), null, delegate { host.Delete(group); });
+            menu.Items.Add(UiText.Get("Exit"), null, delegate { host.Exit(); });
         }
         menu.Closed += delegate { menuOpen = false; if (!pressed && !editing && !IsDisposed) SetExpanded(false); };
         menu.Disposed += delegate { foreach (Bitmap preview in previews) preview.Dispose(); };
@@ -542,7 +542,7 @@ internal sealed class GroupWindow : Form
     {
         using (var dialog=new Form())
         {
-            dialog.Text="Переименовать группу";
+            dialog.Text=UiText.Get("RenameTitle");
             dialog.Icon=host.AppIcon;
             dialog.Font=SystemFonts.MenuFont;
             dialog.FormBorderStyle=FormBorderStyle.FixedDialog;
@@ -552,11 +552,11 @@ internal sealed class GroupWindow : Form
             dialog.BackColor=Color.FromArgb(32,32,32);
             dialog.ForeColor=Color.WhiteSmoke;
             dialog.ClientSize=new Size(340,120);
-            var label=new Label { Text="Название группы", AutoSize=true, Location=new Point(16,12) };
+            var label=new Label { Text=UiText.Get("GroupName"), AutoSize=true, Location=new Point(16,12) };
             var input=new TextBox { Text=group.Name, AccessibleName=label.Text, Location=new Point(16,36),
                 Width=308, BackColor=Color.FromArgb(48,48,48), ForeColor=dialog.ForeColor, TabIndex=0 };
-            var save=new Button { Text="Сохранить", DialogResult=DialogResult.OK, Bounds=new Rectangle(128,78,100,28), TabIndex=1 };
-            var cancel=new Button { Text="Отмена", DialogResult=DialogResult.Cancel, Bounds=new Rectangle(236,78,88,28), TabIndex=2 };
+            var save=new Button { Text=UiText.Get("Save"), DialogResult=DialogResult.OK, Bounds=new Rectangle(128,78,100,28), TabIndex=1 };
+            var cancel=new Button { Text=UiText.Get("Cancel"), DialogResult=DialogResult.Cancel, Bounds=new Rectangle(236,78,88,28), TabIndex=2 };
             save.FlatStyle=cancel.FlatStyle=FlatStyle.Flat;
             dialog.Controls.AddRange(new Control[]{label,input,save,cancel});
             dialog.AcceptButton=save; dialog.CancelButton=cancel;
@@ -573,10 +573,11 @@ internal sealed class GroupWindow : Form
     {
         using (var file = new OpenFileDialog())
         {
-            file.Filter = "Изображения (*.png;*.ico)|*.png;*.ico";
+            file.Title = UiText.Get("ChangeIcon");
+            file.Filter = UiText.Get("Images") + " (*.png;*.ico)|*.png;*.ico";
             if (file.ShowDialog() != DialogResult.OK) return;
             try { Group copy = group.Copy(); copy.CustomIcon = Symbols.Import(file.FileName); host.Commit(copy); }
-            catch (Exception ex) { MessageBox.Show(ex.Message, "Ошибка значка", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+            catch (Exception ex) { UiText.Alert(ex.Message, UiText.Get("IconError")); }
         }
     }
     protected override void Dispose(bool disposing)

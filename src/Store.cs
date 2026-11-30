@@ -25,9 +25,9 @@ internal sealed class Store
         if (data == null || data.Version != 1 || data.Groups == null ||
             data.Groups.Any(g => g == null || string.IsNullOrEmpty(g.Id) || g.Items == null || g.Items.Any(string.IsNullOrEmpty)) ||
             data.Groups.Select(g => g.Id).Distinct().Count() != data.Groups.Count)
-            throw new InvalidDataException("Не удалось прочитать группы из " + file);
+            throw new InvalidDataException(UiText.Format("ReadGroupsError", file));
         foreach (var group in data.Groups)
-            if (string.IsNullOrWhiteSpace(group.Name)) group.Name="Группа";
+            if (string.IsNullOrWhiteSpace(group.Name)) group.Name=UiText.Get("Group");
         MoveDesktopShortcuts = data.MoveDesktopShortcuts;
         return data.Groups;
     }

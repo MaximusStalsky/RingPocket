@@ -17,7 +17,7 @@ public sealed class Group
     public Group()
     {
         Id = Guid.NewGuid().ToString("N");
-        Name = "Группа";
+        Name = UiText.Get("Group");
         Symbol = "folder";
         Pinned = true;
         Items = new List<string>();
