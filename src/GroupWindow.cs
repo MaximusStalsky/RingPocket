@@ -475,6 +475,7 @@ internal sealed class GroupWindow : Form
         int hit = expanded ? fan.Hit(p) : -1;
         if (hit >= 0 && !editing) return;
         if (hit < 0 && !InHub(p)) return;
+        Point invokedAt = PointToScreen(p);
         ClearHover(); DrawFrame();
         var menu = new ContextMenuStrip(); var previews = new List<Bitmap>(); menuOpen = true;
         if (hit >= 0)
@@ -524,7 +525,6 @@ internal sealed class GroupWindow : Form
             menu.Items.Add(new ToolStripSeparator());
             var pin = new ToolStripMenuItem(UiText.Get("AlwaysOnTop")) { Checked = group.Pinned };
             pin.Click += delegate { Group copy = group.Copy(); copy.Pinned = !copy.Pinned; host.Commit(copy); }; menu.Items.Add(pin);
-            Point invokedAt=PointToScreen(p);
             menu.Items.Add(UiText.Get("NewGroup"), null, delegate { host.NewGroup(invokedAt); });
             if (group.Items.Count > Fan.PageSize) { menu.Items.Add(UiText.Get("PreviousPage"), null, delegate { ChangePage(-1); }); menu.Items.Add(UiText.Get("NextPage"), null, delegate { ChangePage(1); }); }
             menu.Items.Add(new ToolStripSeparator());
@@ -535,7 +535,7 @@ internal sealed class GroupWindow : Form
         menu.Disposed += delegate { foreach (Bitmap preview in previews) preview.Dispose(); };
         // ToolStrip still routes the pending click after its Closed event.
         menu.Closed += delegate { if (IsHandleCreated && !IsDisposed) BeginInvoke((Action)menu.Dispose); };
-        DarkMenu.Apply(menu);
+        DarkMenu.Apply(menu, delegate { return invokedAt; });
         menu.Show(this, p);
     }
     void RenameGroup()

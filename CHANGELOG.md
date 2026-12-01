@@ -1,5 +1,9 @@
 # Version history
 
+## 0.5.1.1 · Local menu placement prototype
+
+- Group and tray menus keep nested choices on the monitor where the menu opened. Adjacent menus meet at the selected row even at a monitor seam. The public release remains 0.5.1.
+
 ## 0.5.1 · Seven interface languages
 
 - Choose English, Russian, Spanish, Brazilian Portuguese, German, Simplified Chinese or Japanese on the first screen of Setup. English is preselected. RingPocket starts in the chosen language.
