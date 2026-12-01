@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
 // Apply after adding the menu items, including the contents of submenus.
@@ -11,13 +12,57 @@ internal static class DarkMenu
     static readonly Color Muted = Color.FromArgb(145, 145, 145);
     static readonly Renderer MenuRenderer = new Renderer();
 
-    internal static void Apply(ContextMenuStrip menu)
+    [DllImport("user32.dll")]
+    static extern bool SetWindowPos(IntPtr window, IntPtr after, int x, int y, int width, int height, uint flags);
+
+    static void MovePopup(ToolStripDropDown menu, Point location)
     {
-        if (menu == null) throw new ArgumentNullException("menu");
-        ApplyDropDown(menu);
+        // WinForms recomputes an owned dropdown's Location in SetBoundsCore.
+        // Move the existing popup without resizing, activating or changing z-order.
+        if (menu.Location != location)
+            SetWindowPos(menu.Handle, IntPtr.Zero, location.X, location.Y, 0, 0, 0x0015);
     }
 
-    static void ApplyDropDown(ToolStripDropDown menu)
+    internal static void Apply(ContextMenuStrip menu, Func<Point> invocationPoint = null)
+    {
+        if (menu == null) throw new ArgumentNullException("menu");
+        Rectangle work = Rectangle.Empty;
+        if (invocationPoint != null) {
+            Point anchor = Point.Empty;
+            menu.Opening += delegate {
+                anchor = invocationPoint();
+                work = Screen.FromPoint(anchor).WorkingArea;
+            };
+            menu.Opened += delegate {
+                if (!work.Contains(menu.Bounds)) MovePopup(menu, Fit(anchor, menu.Size, work));
+            };
+        }
+        ApplyDropDown(menu, delegate { return work; });
+    }
+
+    static Point Fit(Point location, Size size, Rectangle work)
+    {
+        return new Point(Math.Max(work.Left, Math.Min(location.X, work.Right - size.Width)),
+                         Math.Max(work.Top, Math.Min(location.Y, work.Bottom - size.Height)));
+    }
+
+    static void PlaceChild(ToolStripMenuItem item, Rectangle work)
+    {
+        if (work.IsEmpty) return;
+        var parent = (ToolStripDropDown)item.Owner;
+        var child = item.DropDown;
+        Rectangle bounds = parent.Bounds;
+        int right = work.Right - bounds.Right, left = bounds.Left - work.Left;
+        var ancestor = parent.OwnerItem == null ? null : parent.OwnerItem.Owner;
+        bool preferLeft = ancestor != null && bounds.Left < ancestor.Left;
+        bool fitsLeft = left + 1 >= child.Width, fitsRight = right + 1 >= child.Width;
+        bool useLeft = fitsLeft && fitsRight ? preferLeft : left > right;
+        int x = useLeft ? bounds.Left - child.Width + 1 : bounds.Right - 1;
+        int y = parent.PointToScreen(item.Bounds.Location).Y - child.Padding.Top;
+        MovePopup(child, Fit(new Point(x, y), child.Size, work));
+    }
+
+    static void ApplyDropDown(ToolStripDropDown menu, Func<Rectangle> workArea)
     {
         menu.Renderer = MenuRenderer;
         menu.BackColor = Surface;
@@ -37,7 +82,10 @@ internal static class DarkMenu
                 item.AutoSize = true;
                 item.Padding = new Padding(2, 4, 12, 4);
                 ToolStripMenuItem child = item as ToolStripMenuItem;
-                if (child != null && child.HasDropDownItems) ApplyDropDown(child.DropDown);
+                if (child != null && child.HasDropDownItems) {
+                    child.DropDown.Opened += delegate { PlaceChild(child, workArea()); };
+                    ApplyDropDown(child.DropDown, workArea);
+                }
             }
         }
     }

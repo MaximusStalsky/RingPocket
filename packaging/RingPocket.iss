@@ -1,5 +1,5 @@
 ﻿#ifndef AppVersion
-  #define AppVersion "0.5.1"
+  #define AppVersion "0.5.2"
 #endif
 #ifdef TestPackage
   #define AppKey "Orbit.DesktopGroups.SetupCheck"

@@ -47,7 +47,7 @@ internal sealed class Host : ApplicationContext
         trayMenu.Items.Add(SettingsMenu());
         trayMenu.Items.Add(new ToolStripSeparator());
         trayMenu.Items.Add(UiText.Get("Exit"), null, delegate { Exit(); });
-        DarkMenu.Apply(trayMenu);
+        DarkMenu.Apply(trayMenu, delegate { return trayPoint; });
         tray = new NotifyIcon { Icon = appIcon, Text = test ? UiText.Get("TestTray") : "RingPocket",
                                 ContextMenuStrip = trayMenu, Visible = true };
         tray.DoubleClick += delegate { Reveal(); };

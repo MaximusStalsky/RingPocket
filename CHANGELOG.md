@@ -1,5 +1,10 @@
 # Version history
 
+## 0.5.2 · Multi-monitor menu fix
+
+- Group and tray submenus stay on the monitor where you opened the menu, including when a group sits near a shared screen edge.
+- Adjacent menus meet at the selected row so you can move the pointer into **Settings → Language** without crossing an empty gap.
+
 ## 0.5.1 · Seven interface languages
 
 - Choose English, Russian, Spanish, Brazilian Portuguese, German, Simplified Chinese or Japanese on the first screen of Setup. English is preselected. RingPocket starts in the chosen language.
