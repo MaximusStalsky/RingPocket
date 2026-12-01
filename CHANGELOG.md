@@ -1,8 +1,9 @@
 # Version history
 
-## 0.5.1.1 · Local menu placement prototype
+## 0.5.2 · Multi-monitor menu fix
 
-- Group and tray menus keep nested choices on the monitor where the menu opened. Adjacent menus meet at the selected row even at a monitor seam. The public release remains 0.5.1.
+- Group and tray submenus stay on the monitor where you opened the menu, including when a group sits near a shared screen edge.
+- Adjacent menus meet at the selected row so you can move the pointer into **Settings → Language** without crossing an empty gap.
 
 ## 0.5.1 · Seven interface languages
 
