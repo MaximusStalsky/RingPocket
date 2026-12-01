@@ -1,5 +1,9 @@
 # Version history
 
+## 0.5.3 · Six shortcuts on one orbit
+
+- Adding a sixth shortcut to an unobstructed Orbit group places all six on one regular hexagon, with two icons at the top and two at the bottom. Near the edge of a screen, the launcher can still open inward.
+
 ## 0.5.2 · Multi-monitor menu fix
 
 - Group and tray submenus stay on the monitor where you opened the menu, including when a group sits near a shared screen edge.

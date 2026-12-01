@@ -57,6 +57,14 @@ internal sealed class Fan
             double radians = span * Math.PI / 180;
             double slotAngle = OrbitIconSize > 0 ? 2 * Math.Asin(clearance / (2 * middle)) : 44 / middle;
             int capacity = Math.Max(1, (int)(radians / slotAngle));
+            if (OrbitIconSize > 0 && petals.Count == 0 && span == 360 && count >= 6 && capacity < 6)
+            {
+                // In a flat-topped hexagon the rows of upright square tiles are
+                // radius * sin(60°) apart. A full tile diagonal is unnecessary.
+                double minRadius = (OrbitTileSize + 3) / Math.Sin(Math.PI / 3);
+                outer = Math.Max(outer, (int)Math.Ceiling(2 * minRadius - inner));
+                capacity = 6;
+            }
             int onRing = Math.Min(count - petals.Count, capacity);
             float step = span / onRing;
             for (int i = 0; i < onRing; i++)
