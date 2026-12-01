@@ -14,6 +14,8 @@ Ctrl + arrastrar el centro mueve un grupo entre monitores. El menú contextual p
 
 Por defecto se copian los accesos. En configuración puedes activar el traslado desde el escritorio personal: el original solo se elimina tras guardar el grupo y verificar la copia. Los accesos del escritorio público permanecen. Grupos, posiciones y copias están en `%LOCALAPPDATA%\Orbit`; respalda toda la carpeta. Se conservan argumentos y directorios de trabajo. Si hay nombres duplicados se añade un número; la organización automática de Windows puede cambiar la posición. Al desinstalar se elimina la integración con el Explorador, pero se conservan los grupos.
 
+Activa **Ajustar el centro de los grupos a la cuadrícula de iconos del escritorio** en los ajustes. Al crear un grupo o soltarlo después de arrastrarlo con Ctrl, su centro se ajusta a la celda libre más cercana del monitor de destino. Esta opción está desactivada de forma predeterminada.
+
 ## Compilación y proyecto
 
 Ejecuta `./build.ps1` en Windows PowerShell. Consulta la [guía de compilación](https://github.com/MaximusStalsky/RingPocket/blob/main/docs/BUILD.md), las pruebas y el [historial](https://github.com/MaximusStalsky/RingPocket/blob/main/CHANGELOG.md). Las sumas SHA-256 acompañan a cada versión. Concepto y mantenimiento: [MaximusStalsky](https://github.com/MaximusStalsky). Se aceptan issues y pull requests. Licencia [GPL-3.0-only](../LICENSE), © 2026 MaximusStalsky.

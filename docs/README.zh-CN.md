@@ -14,6 +14,8 @@ RingPocket 在 Windows 11 x64 桌面上将快捷方式整理成环形组。按�
 
 默认复制快捷方式。可在设置中启用从个人桌面移动：只有保存组并验证副本后才删除原件。公共桌面的快捷方式会保留。组、位置和快捷方式副本保存在 `%LOCALAPPDATA%\Orbit`；请备份整个文件夹。启动参数和工作目录会保留。返回时若文件名冲突会添加数字；Windows 自动排列可能改变位置。卸载会移除资源管理器集成并保留组数据。
 
+在设置中启用 **将组中心对齐到桌面图标网格**。创建组或按住 Ctrl 拖动组后松开鼠标时，组中心会对齐到目标显示器上最近的空闲网格位置。此选项默认关闭。
+
 ## 构建和项目
 
 在 Windows PowerShell 中运行 `./build.ps1` 构建。参见[构建指南](https://github.com/MaximusStalsky/RingPocket/blob/main/docs/BUILD.md)、测试和[版本历史](https://github.com/MaximusStalsky/RingPocket/blob/main/CHANGELOG.md)。每个发行版附带 SHA-256 校验值。创意与维护：[MaximusStalsky](https://github.com/MaximusStalsky)。欢迎提交 issue 和 pull request。许可证：[GPL-3.0-only](../LICENSE)，© 2026 MaximusStalsky。

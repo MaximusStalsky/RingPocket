@@ -1,6 +1,6 @@
 # Version history
 
-## 0.5.3.1 · Desktop grid prototype
+## 0.5.4 · Snap group centers to the desktop grid
 
 - Enable **Snap group centers to the desktop icon grid** in Settings to align a newly created group or a group dropped with Ctrl. Placement uses the destination monitor and skips occupied cells. Existing groups keep their positions until moved.
 
