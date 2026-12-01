@@ -16,6 +16,10 @@ Ctrl + перетаскивание центра перемещает групп
 
 В **Настройках** включите **«Привязывать центры групп к сетке значков рабочего стола»**. При создании группы или после перетаскивания с Ctrl её центр займёт ближайшую свободную ячейку на выбранном мониторе. По умолчанию привязка выключена.
 
+## Обновление RingPocket
+
+Скачайте **установщик EXE** со [страницы последнего выпуска](https://github.com/MaximusStalsky/RingPocket/releases/latest) и запустите его поверх установленной версии под той же учётной записью Windows. Все группы останутся на своих местах на мониторах. Ярлыки в каждой группе и их порядок сохранятся.
+
 ## Сборка и проект
 
 Для сборки выполните `./build.ps1` в Windows PowerShell. См. [руководство по сборке](https://github.com/MaximusStalsky/RingPocket/blob/main/docs/BUILD.md), тесты и [историю изменений](https://github.com/MaximusStalsky/RingPocket/blob/main/CHANGELOG.md). Суммы SHA-256 опубликованы вместе с выпуском. Автор концепции и сопровождающий — [MaximusStalsky](https://github.com/MaximusStalsky). Приветствуются issues и pull requests. Лицензия [GPL-3.0-only](../LICENSE), © 2026 MaximusStalsky.

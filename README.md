@@ -37,6 +37,10 @@ The application and installer support English, Russian, Spanish, Brazilian Portu
 | Return a shortcut to the desktop | In Edit mode, drag it beyond the orbit onto the desktop. The app icon follows the pointer. Esc cancels. |
 | Move shortcuts into a group | In **Settings**, enable **Move shortcuts from the desktop into groups**. The default is copy. |
 
+## Updating RingPocket
+
+Download the **Setup EXE** from the [latest release](https://github.com/MaximusStalsky/RingPocket/releases/latest) and run it using the same Windows account as before. The installer updates your existing installation in place. Your groups stay in their positions on each monitor, and every group keeps its shortcuts in the order you set.
+
 ## Where your shortcuts go
 
 RingPocket keeps groups, positions and shortcut copies in `%LOCALAPPDATA%\Orbit`, the same directory used by earlier versions. Back up this directory to preserve the layout. Launch arguments and working directories stay in the copied shortcut. With **move** enabled, RingPocket removes an original from your personal desktop after saving the group and verifying the copy. Public Desktop shortcuts are copied. When returning a shortcut, filename collisions get a numbered suffix. Windows' automatic icon arrangement can override placement.

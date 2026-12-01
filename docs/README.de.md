@@ -16,6 +16,10 @@ Standardmäßig werden Verknüpfungen kopiert. In den Einstellungen lässt sich 
 
 Aktiviere in den Einstellungen **Gruppenmitten am Symbolraster des Desktops ausrichten**. Beim Erstellen einer Gruppe oder beim Loslassen nach dem Ziehen mit Strg rastet ihre Mitte im nächstgelegenen freien Rasterfeld auf dem Zielmonitor ein. Die Option ist standardmäßig ausgeschaltet.
 
+## RingPocket aktualisieren
+
+Lade die **Setup-EXE** der [neuesten Version](https://github.com/MaximusStalsky/RingPocket/releases/latest) herunter und führe sie mit demselben Windows-Benutzerkonto aus. Damit aktualisierst du die vorhandene Installation. Alle Gruppen bleiben auf dem jeweiligen Monitor an ihrem Platz. Die Verknüpfungen in jeder Gruppe behalten ihre Reihenfolge.
+
 ## Build und Projekt
 
 Zum Kompilieren `./build.ps1` in Windows PowerShell ausführen. Siehe [Build-Anleitung](https://github.com/MaximusStalsky/RingPocket/blob/main/docs/BUILD.md), Tests und [Versionsverlauf](https://github.com/MaximusStalsky/RingPocket/blob/main/CHANGELOG.md). SHA-256-Prüfsummen liegen jeder Veröffentlichung bei. Konzept und Pflege: [MaximusStalsky](https://github.com/MaximusStalsky). Issues und Pull Requests sind willkommen. Lizenz [GPL-3.0-only](../LICENSE), © 2026 MaximusStalsky.
