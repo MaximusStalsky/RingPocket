@@ -62,8 +62,23 @@ internal static class Checks
             }
         }
 
+        // Every supported Explorer icon size must produce a flat-topped hexagon in open space.
+        for (int size = 16; size <= 256; size++) {
+            var six = new Fan(hub, area, 6, size);
+            var centers = Enumerable.Range(0, 6).Select(six.IconCenter).ToArray();
+            Check(six.Span == 360 && centers.Count(p => p.Y < hub.Y) == 2 &&
+                  centers.Count(p => p.Y == hub.Y) == 2 && centers.Count(p => p.Y > hub.Y) == 2,
+                  "Six orbit icons form three rows of two");
+            for (int i = 0; i < 6; i++) {
+                var cell = six.OrbitTile(i);
+                Check(six.Geometry(i).Inner == six.Geometry(0).Inner && six.Geometry(i).Sweep == 60 &&
+                      six.Hit(centers[i]) == i && Enumerable.Range(0,i).All(j => !cell.IntersectsWith(six.OrbitTile(j))),
+                      "Six distinct hexagon slots on the same ring");
+            }
+        }
+
         foreach(int size in new[]{32,43,48,96})
-        foreach(int n in new[]{1,4,10,20})
+        foreach(int n in new[]{1,4,5,6,7,10,20})
         foreach(Point origin in new[]{new Point(-1300,200),new Point(area.Left+24,area.Top+24),new Point(area.Right-25,area.Bottom-25)})
         {
             var orbit=new Fan(origin,area,n,size);
