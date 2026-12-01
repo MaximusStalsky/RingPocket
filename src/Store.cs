@@ -10,11 +10,13 @@ internal sealed class Store
     internal sealed class Catalog
     {
         public bool MoveDesktopShortcuts { get; set; }
+        public bool SnapGroupsToGrid { get; set; }
         public int Version { get; set; }
         public List<Group> Groups { get; set; }
     }
 
     internal bool MoveDesktopShortcuts { get; set; }
+    internal bool SnapGroupsToGrid { get; set; }
     readonly string file;
     internal Store(string directory) { file = Path.Combine(directory, "groups.json"); }
     internal bool Exists { get { return File.Exists(file); } }
@@ -29,6 +31,7 @@ internal sealed class Store
         foreach (var group in data.Groups)
             if (string.IsNullOrWhiteSpace(group.Name)) group.Name=UiText.Get("Group");
         MoveDesktopShortcuts = data.MoveDesktopShortcuts;
+        SnapGroupsToGrid = data.SnapGroupsToGrid;
         return data.Groups;
     }
 
@@ -38,7 +41,8 @@ internal sealed class Store
         string staged = file + "." + Guid.NewGuid().ToString("N") + ".tmp";
         try
         {
-            string json = new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Serialize(new Catalog { Version = 1, Groups = groups, MoveDesktopShortcuts = MoveDesktopShortcuts });
+            var catalog = new Catalog { Version = 1, Groups = groups, MoveDesktopShortcuts = MoveDesktopShortcuts, SnapGroupsToGrid = SnapGroupsToGrid };
+            string json = new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Serialize(catalog);
             using (var stream = new FileStream(staged, FileMode.CreateNew, FileAccess.Write, FileShare.None))
             {
                 byte[] bytes = new UTF8Encoding(false).GetBytes(json);

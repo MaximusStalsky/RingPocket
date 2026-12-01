@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
@@ -28,12 +29,14 @@ namespace RingPocketShell
     IShellView view;
     IFolderView folder;
     IntPtr root;
+    IntPtr viewWindow;
     POINT origin, spacing;
 
     [DllImport("shell32.dll")] static extern int SHGetSpecialFolderLocation(IntPtr owner, int folder, out IntPtr pidl);
     [DllImport("shell32.dll")] static extern IntPtr ILCombine(IntPtr parent, IntPtr child);
     [DllImport("shell32.dll")] static extern int SHGetNameFromIDList(IntPtr pidl, uint format, out IntPtr name);
     [DllImport("user32.dll")] static extern bool ClientToScreen(IntPtr window, ref POINT point);
+    [DllImport("user32.dll")] static extern uint GetDpiForWindow(IntPtr window);
 
     static object DesktopWindow()
     {
@@ -68,8 +71,8 @@ namespace RingPocketShell
             ((IServiceProvider)desktop).QueryService(ref service,ref iid,out browser);
             ((IShellBrowser)browser).QueryActiveShellView(out view);
             folder=(IFolderView)view;
-            IntPtr hwnd; view.GetWindow(out hwnd);
-            if(!ClientToScreen(hwnd,ref origin)) throw new IOException(UiText.Get("NoDesktopCoordinates"));
+            view.GetWindow(out viewWindow);
+            if(!ClientToScreen(viewWindow,ref origin)) throw new IOException(UiText.Get("NoDesktopCoordinates"));
             folder.GetSpacing(out spacing);
             if(spacing.x<=0 || spacing.y<=0) throw new IOException(UiText.Get("NoDesktopGrid"));
             Marshal.ThrowExceptionForHR(SHGetSpecialFolderLocation(IntPtr.Zero,0,out root));
@@ -121,6 +124,28 @@ namespace RingPocketShell
         IntPtr item=Find(path,null);
         if(item==IntPtr.Zero) return null;
         try { return ReadPosition(item); } finally { Marshal.FreeCoTaskMem(item); }
+    }
+
+    internal DesktopGrid ReadGrid()
+    {
+        var elapsed = System.Diagnostics.Stopwatch.StartNew();
+        int count;
+        folder.ItemCount(2, out count);
+        var points = new List<Point>();
+        for (int i = 0; i < count; i++)
+        {
+            if ((i % 16) == 0 && elapsed.ElapsedMilliseconds > 750) return null;
+            IntPtr item;
+            folder.Item(i, out item);
+            if (item == IntPtr.Zero) continue;
+            try { points.Add(ReadPosition(item)); }
+            finally { Marshal.FreeCoTaskMem(item); }
+        }
+        // Explorer's desktop image is drawn below the reported item origin.
+        // At 96 DPI the 43px image in the reference desktop starts five pixels lower.
+        int inset = (int)Math.Round(5 * GetDpiForWindow(viewWindow) / 96.0);
+        return new DesktopGrid(new Size(spacing.x, spacing.y), OrbitArtwork.ReadSize(), inset, points,
+                               Screen.AllScreens.Select(s => s.WorkingArea).ToArray());
     }
 
     Point NearestFree(Point pointer,List<Point> occupied)

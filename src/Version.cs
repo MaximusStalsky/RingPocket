@@ -4,5 +4,5 @@ using System.Reflection;
 [assembly: AssemblyProduct("RingPocket")]
 [assembly: AssemblyDescription("Radial shortcut groups for the Windows desktop")]
 [assembly: AssemblyVersion("0.5.3.0")]
-[assembly: AssemblyFileVersion("0.5.3.0")]
+[assembly: AssemblyFileVersion("0.5.3.1")]
 [assembly: AssemblyInformationalVersion("0.5.3")]

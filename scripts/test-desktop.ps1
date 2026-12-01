@@ -25,6 +25,12 @@ try {
     if ($LASTEXITCODE) { throw 'LanguageCheck compilation failed.' }
     & $languageCheck $scratch
     if ($LASTEXITCODE) { throw 'LanguageCheck failed.' }
+
+    $gridCheck = Join-Path $scratch 'GridCheck.exe'
+    & $compiler /nologo /target:exe /main:GridCheck /platform:x64 /codepage:65001 "/out:$gridCheck" "/resource:$(Join-Path $root 'assets\strings.json'),RingPocket.Strings.json" /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Web.Extensions.dll /r:Microsoft.CSharp.dll $sources (Join-Path $root 'tests\GridCheck.cs')
+    if ($LASTEXITCODE) { throw 'GridCheck compilation failed.' }
+    & $gridCheck $scratch
+    if ($LASTEXITCODE) { throw 'GridCheck failed.' }
 } finally {
     $dir = Get-Item -LiteralPath $scratch
     if ($dir.Parent.FullName -ne [IO.Path]::GetTempPath().TrimEnd('\') -or $dir.Name -notmatch '^RingPocket-check-[0-9a-f]{32}$') { throw 'Unexpected test folder.' }

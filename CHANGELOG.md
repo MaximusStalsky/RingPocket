@@ -1,5 +1,9 @@
 # Version history
 
+## 0.5.3.1 · Desktop grid prototype
+
+- Enable **Snap group centers to the desktop icon grid** in Settings to align a newly created group or a group dropped with Ctrl. Placement uses the destination monitor and skips occupied cells. Existing groups keep their positions until moved.
+
 ## 0.5.3 · Six shortcuts on one orbit
 
 - Adding a sixth shortcut to an unobstructed Orbit group places all six on one regular hexagon, with two icons at the top and two at the bottom. Near the edge of a screen, the launcher can still open inward.

@@ -244,6 +244,7 @@ internal sealed class GroupWindow : Form
     void Down(object sender, MouseEventArgs e)
     {
         if (fan == null) return;
+        host.CancelSnap(group.Id);
         if (!expanded && caption.Visible) caption.Hide();
         Activate();
         if (e.Button != MouseButtons.Left) return;
@@ -399,9 +400,11 @@ internal sealed class GroupWindow : Form
     {
         var target=Screen.FromPoint(pointer);
         var center=GroupPlacement.DragCenter(pointer,dragOrigin,originalCenter,target.WorkingArea);
+        if (center == originalCenter) { Reposition(); return; }
         var copy=group.Copy();
         GroupPlacement.SavePosition(copy,target,center);
         if(!host.Commit(copy)) Reposition();
+        else host.RequestSnap(copy, center);
     }
 
     void SelectItem(int hit)

@@ -11,7 +11,7 @@ internal static class OrbitArtwork
     // Explorer stores its current desktop view size here. Read once per process.
     internal static readonly int DesktopSize = ReadSize();
 
-    static int ReadSize()
+    internal static int ReadSize()
     {
         const string key = @"HKEY_CURRENT_USER\Software\Microsoft\Windows\Shell\Bags\1\Desktop";
         object configured = Registry.GetValue(key, "IconSize", 48);

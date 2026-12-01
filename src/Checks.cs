@@ -28,6 +28,15 @@ internal static class Checks
             Check(GroupPlacement.Clamp(areaOnScreen.Location,areaOnScreen)==new Point(areaOnScreen.Left+Fan.Hub,areaOnScreen.Top+Fan.Hub),"Clamp to monitor work area");
         }
         Check(GroupPlacement.Resolve(new Group{Display="offline-test-display"}).Primary,"Temporary fallback display");
+        var leftWork = new Rectangle(-800,-300,800,600);
+        var emptyWork = new Rectangle(0,0,800,600);
+        var grid = new DesktopGrid(new Size(75,94), 44, 5, new[]{new Point(-784,-293),new Point(-709,-199)}, new[]{leftWork,emptyWork});
+        var occupied = new Point(-762,-266);
+        var neighbor = new Point(-687,-266);
+        Check(grid.Nearest(leftWork,occupied,new Point[0]) == neighbor, "Skip a real desktop icon on a negative-coordinate screen");
+        Check(grid.Nearest(leftWork,occupied,new[]{neighbor}) == new Point(-762,-172), "Skip another group");
+        Check(grid.Nearest(emptyWork,new Point(44,40),new Point[0]) == new Point(38,34), "Reuse grid offset on an empty monitor");
+        Check(grid.Nearest(new Rectangle(0,0,10,10),Point.Empty,new Point[0]) == null,"No room for a hub");
         Check(HoverCaption.NameFor(@"C:\Apps\ArtCraft Launcher.lnk")=="ArtCraft Launcher" &&
               HoverCaption.NameFor(@"C:\Apps\Paint.NET.lnk")=="Paint.NET" &&
               HoverCaption.NameFor(@"C:\Apps\SolidCraft.exe — ярлык.lnk")=="SolidCraft" &&
@@ -108,6 +117,14 @@ internal static class Checks
         try
         {
             var store = new Store(directory);
+            File.WriteAllText(Path.Combine(directory,"groups.json"), "{\"Version\":1,\"Groups\":[]}");
+            store.Read();
+            Check(!store.SnapGroupsToGrid, "Existing profiles default to free placement");
+            store.SnapGroupsToGrid = true;
+            store.Write(new List<Group>());
+            var reopened = new Store(directory);
+            reopened.Read();
+            Check(reopened.SnapGroupsToGrid, "Grid choice survives restart");
             var first = new Group { Name = "Документы", X = 2227, Y = 704 };
             string doc = Path.Combine(directory, "тест.pdf");
             File.WriteAllText(doc, "fixture");
