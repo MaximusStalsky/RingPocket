@@ -14,6 +14,8 @@ Ctrl を押しながら中心をドラッグするとグループをモニター
 
 既定ではショートカットをコピーします。設定で個人用デスクトップからの移動を有効にすると、グループを保存しコピーを確認した後に元ファイルを削除します。パブリックデスクトップのショートカットは残ります。グループ、位置、コピーは `%LOCALAPPDATA%\Orbit` に保存されます。フォルダー全体をバックアップしてください。起動引数と作業ディレクトリは維持されます。同名ファイルがある場合は番号を付けます。Windows の自動整列で位置が変わる場合があります。アンインストール時はエクスプローラー連携が削除され、グループは残ります。
 
+設定で **グループの中心をデスクトップのアイコングリッドに揃える** を有効にすると、グループの作成時や Ctrl を押しながらドラッグして離したときに、移動先のモニターで最も近い空きマスに中心が揃います。初期設定ではオフです。
+
 ## ビルドとプロジェクト
 
 Windows PowerShell で `./build.ps1` を実行します。[ビルドガイド](https://github.com/MaximusStalsky/RingPocket/blob/main/docs/BUILD.md)、テスト、[更新履歴](https://github.com/MaximusStalsky/RingPocket/blob/main/CHANGELOG.md)を参照してください。各リリースには SHA-256 チェックサムが付属します。構想と保守：[MaximusStalsky](https://github.com/MaximusStalsky)。issue と pull request を歓迎します。ライセンス：[GPL-3.0-only](../LICENSE)、© 2026 MaximusStalsky。

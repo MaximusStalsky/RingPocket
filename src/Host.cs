@@ -21,6 +21,8 @@ internal sealed class Host : ApplicationContext
     readonly List<RegisteredWaitHandle> listeners = new List<RegisteredWaitHandle>();
     List<Group> groups;
     bool stopping;
+    readonly Dictionary<string, Point> pendingSnaps = new Dictionary<string, Point>();
+    bool readingGrid;
     internal bool IsTest { get; private set; }
 
     internal Host(string directory, bool test, Point? createAt, Semaphore[] signals, string desktopDirectory = null)
@@ -90,6 +92,19 @@ internal sealed class Host : ApplicationContext
             language.Text = UiText.Get("Language");
         };
         settings.DropDownItems.Add(language);
+        var snap = new ToolStripMenuItem(UiText.Get("SnapGroups"));
+        settings.DropDownOpening += delegate {
+            snap.Text = UiText.Get("SnapGroups");
+            snap.Checked = store.SnapGroupsToGrid;
+        };
+        snap.Click += delegate {
+            bool previous = store.SnapGroupsToGrid;
+            store.SnapGroupsToGrid = !previous;
+            if (!Save(groups)) store.SnapGroupsToGrid = previous;
+            if (!store.SnapGroupsToGrid) pendingSnaps.Clear();
+            snap.Checked = store.SnapGroupsToGrid;
+        };
+        settings.DropDownItems.Add(snap);
         return settings;
     }
 
@@ -132,6 +147,7 @@ internal sealed class Host : ApplicationContext
         if (dispatcher.IsDisposed || !dispatcher.IsHandleCreated) return;
         try { dispatcher.BeginInvoke((Action)delegate {
             if (stopping) return;
+            pendingSnaps.Clear();
             foreach (var window in windows.Values)
             {
                 window.Reposition();
@@ -255,6 +271,51 @@ internal sealed class Host : ApplicationContext
         var next = new List<Group>(groups) { fresh };
         if (!Save(next)) return;
         Display(fresh);
+        RequestSnap(fresh, cursor);
+    }
+
+    internal void CancelSnap(string id) { pendingSnaps.Remove(id); }
+
+    internal void RequestSnap(Group group, Point preferred)
+    {
+        if (!store.SnapGroupsToGrid) return;
+        pendingSnaps[group.Id] = preferred;
+        if (readingGrid) return;
+        readingGrid = true;
+        var worker = new Thread(delegate() {
+            DesktopGrid grid = null;
+            var elapsed = System.Diagnostics.Stopwatch.StartNew();
+            try { using (var desktopView = new RingPocketShell.DesktopView()) grid = desktopView.ReadGrid(); }
+            catch (Exception ex) { System.Diagnostics.Trace.WriteLine(ex); }
+            try {
+                dispatcher.BeginInvoke((Action)delegate {
+                    readingGrid = false;
+                    var requests = pendingSnaps.ToArray();
+                    pendingSnaps.Clear();
+                    // A late Explorer reply should never move a group seconds after the drop.
+                    if (stopping || grid == null || elapsed.ElapsedMilliseconds > 750) return;
+                    foreach (var request in requests) ApplySnap(grid, request.Key, request.Value);
+                });
+            } catch (InvalidOperationException) { /* Message loop has exited. */ }
+        });
+        worker.IsBackground = true;
+        worker.SetApartmentState(ApartmentState.STA);
+        worker.Start();
+    }
+
+    void ApplySnap(DesktopGrid grid, string id, Point preferred)
+    {
+        var group = groups.FirstOrDefault(g => g.Id == id);
+        if (group == null) return;
+        var screen = GroupPlacement.Resolve(group);
+        var area = screen.WorkingArea;
+        var others = groups.Where(g => g.Id != id && GroupPlacement.Resolve(g).DeviceName == screen.DeviceName)
+                           .Select(g => GroupPlacement.Clamp(new Point(area.Left + g.X, area.Top + g.Y), area));
+        Point? snapped = grid.Nearest(area, preferred, others);
+        if (!snapped.HasValue || snapped.Value == new Point(area.Left + group.X, area.Top + group.Y)) return;
+        var changed = group.Copy();
+        GroupPlacement.SavePosition(changed, screen, snapped.Value);
+        Commit(changed);
     }
 
     internal static Point FreeSpot(Size area, Point preferred, List<Group> existing)

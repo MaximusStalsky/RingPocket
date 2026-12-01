@@ -31,6 +31,7 @@ The application and installer support English, Russian, Spanish, Brazilian Portu
 | Action | Gesture or menu |
 | --- | --- |
 | Move a group to another monitor | Hold **Ctrl** and drag the center. |
+| Align a group with desktop icons | Enable **Settings → Snap group centers to the desktop icon grid**. Creating a group or dropping it with **Ctrl** snaps its center to the nearest free cell on the destination monitor. This is off by default. |
 | Rename a group or change its icon | Right-click the center. Choose a preset or import a PNG/ICO. |
 | Reorder shortcuts | Right-click the center → **Edit**, then drag between items. Scroll for the next page. |
 | Return a shortcut to the desktop | In Edit mode, drag it beyond the orbit onto the desktop. The app icon follows the pointer. Esc cancels. |

@@ -14,6 +14,8 @@ Strg + Ziehen der Mitte verschiebt eine Gruppe zwischen Monitoren. Im Kontextmen
 
 Standardmäßig werden Verknüpfungen kopiert. In den Einstellungen lässt sich das Verschieben vom persönlichen Desktop aktivieren: Das Original wird erst nach dem Speichern der Gruppe und Prüfen der Kopie entfernt. Verknüpfungen des öffentlichen Desktops bleiben erhalten. Gruppen, Positionen und Kopien liegen in `%LOCALAPPDATA%\Orbit`; sichere den gesamten Ordner. Startargumente und Arbeitsverzeichnisse bleiben erhalten. Bei gleichen Namen wird eine Nummer angehängt; die automatische Windows-Anordnung kann die Position ändern. Die Deinstallation entfernt die Explorer-Integration und behält die Gruppen.
 
+Aktiviere in den Einstellungen **Gruppenmitten am Symbolraster des Desktops ausrichten**. Beim Erstellen einer Gruppe oder beim Loslassen nach dem Ziehen mit Strg rastet ihre Mitte im nächstgelegenen freien Rasterfeld auf dem Zielmonitor ein. Die Option ist standardmäßig ausgeschaltet.
+
 ## Build und Projekt
 
 Zum Kompilieren `./build.ps1` in Windows PowerShell ausführen. Siehe [Build-Anleitung](https://github.com/MaximusStalsky/RingPocket/blob/main/docs/BUILD.md), Tests und [Versionsverlauf](https://github.com/MaximusStalsky/RingPocket/blob/main/CHANGELOG.md). SHA-256-Prüfsummen liegen jeder Veröffentlichung bei. Konzept und Pflege: [MaximusStalsky](https://github.com/MaximusStalsky). Issues und Pull Requests sind willkommen. Lizenz [GPL-3.0-only](../LICENSE), © 2026 MaximusStalsky.
