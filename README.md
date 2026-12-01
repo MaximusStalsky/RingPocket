@@ -8,6 +8,16 @@ RingPocket turns a desktop shortcut collection into a radial launcher for Window
 
 English · [Русский](docs/README.ru.md) · [Español](docs/README.es.md) · [Português (Brasil)](docs/README.pt-BR.md) · [Deutsch](docs/README.de.md) · [简体中文](docs/README.zh-CN.md) · [日本語](docs/README.ja.md)
 
+![A Windows desktop recording showing two rows of shortcuts being dragged into named groups and arranged in rings](https://raw.githubusercontent.com/MaximusStalsky/RingPocket/main/docs/ringpocket-demo.gif)
+
+## Why I built RingPocket
+
+I have three monitors, but only a small patch of one of them is free for desktop shortcuts. I spent a long time looking for something like an Android folder on Windows. I wanted to drop a few shortcuts onto one icon, hold it to see them in a circle, then slide to the one I wanted and let go.
+
+I couldn't find that combination, so I built RingPocket with help from OpenAI Codex. I'm sharing it as free, open-source software in case someone else has the same little corner of desktop to reclaim. If you try it, I'd love to hear what you put in your first group.
+
+## Layouts
+
 ![Graphite, Petals and Orbit layouts rendered by RingPocket](docs/layouts.png)
 
 ## Install and try it
