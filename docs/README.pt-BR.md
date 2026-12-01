@@ -16,6 +16,10 @@ Por padrão os atalhos são copiados. Nas configurações, é possível ativar a
 
 Nas configurações, ative **Alinhar o centro dos grupos à grade de ícones da área de trabalho**. Ao criar um grupo ou soltá-lo após arrastá-lo com Ctrl, o centro ocupa a célula livre mais próxima no monitor de destino. Essa opção vem desativada.
 
+## Atualizar o RingPocket
+
+Baixe o **instalador EXE** da [versão mais recente](https://github.com/MaximusStalsky/RingPocket/releases/latest) e execute-o na mesma conta do Windows para atualizar a instalação existente. Os grupos continuam nas mesmas posições em cada monitor, e os atalhos de cada grupo mantêm a ordem que você definiu.
+
 ## Compilação e projeto
 
 Execute `./build.ps1` no Windows PowerShell. Veja o [guia de compilação](https://github.com/MaximusStalsky/RingPocket/blob/main/docs/BUILD.md), os testes e o [histórico](https://github.com/MaximusStalsky/RingPocket/blob/main/CHANGELOG.md). As somas SHA-256 acompanham cada versão. Conceito e manutenção: [MaximusStalsky](https://github.com/MaximusStalsky). Issues e pull requests são bem-vindos. Licença [GPL-3.0-only](../LICENSE), © 2026 MaximusStalsky.

@@ -16,6 +16,10 @@ Ctrl を押しながら中心をドラッグするとグループをモニター
 
 設定で **グループの中心をデスクトップのアイコングリッドに揃える** を有効にすると、グループの作成時や Ctrl を押しながらドラッグして離したときに、移動先のモニターで最も近い空きマスに中心が揃います。初期設定ではオフです。
 
+## RingPocket の更新
+
+[最新版のリリースページ](https://github.com/MaximusStalsky/RingPocket/releases/latest)から **EXE インストーラー**をダウンロードし、前回と同じ Windows アカウントで実行して上書きインストールします。各グループはそれぞれのモニター上の元の位置に残り、グループ内のショートカットとその並び順も引き継がれます。
+
 ## ビルドとプロジェクト
 
 Windows PowerShell で `./build.ps1` を実行します。[ビルドガイド](https://github.com/MaximusStalsky/RingPocket/blob/main/docs/BUILD.md)、テスト、[更新履歴](https://github.com/MaximusStalsky/RingPocket/blob/main/CHANGELOG.md)を参照してください。各リリースには SHA-256 チェックサムが付属します。構想と保守：[MaximusStalsky](https://github.com/MaximusStalsky)。issue と pull request を歓迎します。ライセンス：[GPL-3.0-only](../LICENSE)、© 2026 MaximusStalsky。

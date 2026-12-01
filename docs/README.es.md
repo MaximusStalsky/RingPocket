@@ -16,6 +16,10 @@ Por defecto se copian los accesos. En configuración puedes activar el traslado 
 
 Activa **Ajustar el centro de los grupos a la cuadrícula de iconos del escritorio** en los ajustes. Al crear un grupo o soltarlo después de arrastrarlo con Ctrl, su centro se ajusta a la celda libre más cercana del monitor de destino. Esta opción está desactivada de forma predeterminada.
 
+## Actualizar RingPocket
+
+Descarga el **instalador EXE** de la [última versión](https://github.com/MaximusStalsky/RingPocket/releases/latest) y ejecútalo desde la misma cuenta de Windows para actualizar la instalación existente. Los grupos conservarán su posición en cada monitor y los accesos directos de cada grupo seguirán en el orden que elegiste.
+
 ## Compilación y proyecto
 
 Ejecuta `./build.ps1` en Windows PowerShell. Consulta la [guía de compilación](https://github.com/MaximusStalsky/RingPocket/blob/main/docs/BUILD.md), las pruebas y el [historial](https://github.com/MaximusStalsky/RingPocket/blob/main/CHANGELOG.md). Las sumas SHA-256 acompañan a cada versión. Concepto y mantenimiento: [MaximusStalsky](https://github.com/MaximusStalsky). Se aceptan issues y pull requests. Licencia [GPL-3.0-only](../LICENSE), © 2026 MaximusStalsky.

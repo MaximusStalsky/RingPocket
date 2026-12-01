@@ -16,6 +16,10 @@ RingPocket 在 Windows 11 x64 桌面上将快捷方式整理成环形组。按�
 
 在设置中启用 **将组中心对齐到桌面图标网格**。创建组或按住 Ctrl 拖动组后松开鼠标时，组中心会对齐到目标显示器上最近的空闲网格位置。此选项默认关闭。
 
+## 更新 RingPocket
+
+从[最新版本页面](https://github.com/MaximusStalsky/RingPocket/releases/latest)下载 **EXE 安装程序**，使用原来的 Windows 账户运行，直接覆盖安装即可。所有组都会保留在各显示器上的原位置，每个组中的快捷方式及其排列顺序也会保留。
+
 ## 构建和项目
 
 在 Windows PowerShell 中运行 `./build.ps1` 构建。参见[构建指南](https://github.com/MaximusStalsky/RingPocket/blob/main/docs/BUILD.md)、测试和[版本历史](https://github.com/MaximusStalsky/RingPocket/blob/main/CHANGELOG.md)。每个发行版附带 SHA-256 校验值。创意与维护：[MaximusStalsky](https://github.com/MaximusStalsky)。欢迎提交 issue 和 pull request。许可证：[GPL-3.0-only](../LICENSE)，© 2026 MaximusStalsky。
