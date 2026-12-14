@@ -119,9 +119,9 @@ internal sealed class HoverCaption : Form
         Bounds=rect;
         if (!Visible) Show(owner);
         surface.Present(Handle,rect.Location);
-        // Raise above pinned groups too, without activating either the caption or its owner.
+        // Match the owner's stacking band without activating or raising the hub.
         const uint keepSizePositionFocusAndOwnerOrder=0x0001 | 0x0002 | 0x0010 | 0x0200;
-        SetWindowPos(Handle,new IntPtr(-1),0,0,0,0,keepSizePositionFocusAndOwnerOrder);
+        SetWindowPos(Handle,new IntPtr(owner.TopMost ? -1 : -2),0,0,0,0,keepSizePositionFocusAndOwnerOrder);
     }
 
     protected override void Dispose(bool disposing)

@@ -59,7 +59,7 @@ internal static class StylePreview
                 var icon=new ToolStripMenuItem(UiText.Get("ChangeIcon")); icon.DropDownItems.Add(UiText.Get("Folder"));menu.Items.Add(icon);
                 var style=new ToolStripMenuItem(UiText.Get("Appearance"));style.DropDownItems.Add(UiText.Get("Graphite"));menu.Items.Add(style);
                 menu.Items.Add(new ToolStripSeparator());
-                menu.Items.Add(new ToolStripMenuItem(UiText.Get("AlwaysOnTop")){Checked=true});menu.Items.Add(UiText.Get("NewGroup"));
+                menu.Items.Add(UiText.Get("NewGroup"));
                 menu.Items.Add(new ToolStripSeparator());menu.Items.Add(UiText.Get("DeleteGroup"));menu.Items.Add(UiText.Get("Exit"));
                 DarkMenu.Apply(menu); menu.PerformLayout(); menu.Size=menu.GetPreferredSize(Size.Empty);
                 using(var image=new Bitmap(menu.Width,menu.Height)) {

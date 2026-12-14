@@ -25,6 +25,13 @@ internal static class Checks
             GroupPlacement.SavePosition(g,display,center);
             Check(g.X==75 && g.Y==92 && GroupPlacement.Resolve(g).DeviceName==display.DeviceName,
                   "Move preserves the grab offset and destination display");
+            if (!string.IsNullOrEmpty(g.MonitorId))
+            {
+                g.Display = "old-display-number";
+                GroupPlacement.DisplaysChanged();
+                Check(GroupPlacement.Resolve(g).DeviceName == display.DeviceName,
+                      "Monitor interface survives display renumbering");
+            }
             Check(GroupPlacement.Clamp(areaOnScreen.Location,areaOnScreen)==new Point(areaOnScreen.Left+Fan.Hub,areaOnScreen.Top+Fan.Hub),"Clamp to monitor work area");
         }
         Check(GroupPlacement.Resolve(new Group{Display="offline-test-display"}).Primary,"Temporary fallback display");

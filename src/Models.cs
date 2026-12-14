@@ -10,16 +10,15 @@ public sealed class Group
     public string CustomIcon { get; set; }
     // Center in pixels relative to the selected display's working area.
     public string Display { get; set; }
+    public string MonitorId { get; set; }
     public int X { get; set; }
     public int Y { get; set; }
-    public bool Pinned { get; set; }
     public List<string> Items { get; set; }
     public Group()
     {
         Id = Guid.NewGuid().ToString("N");
         Name = UiText.Get("Group");
         Symbol = "folder";
-        Pinned = true;
         Items = new List<string>();
     }
     public Group Copy()

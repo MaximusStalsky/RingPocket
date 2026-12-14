@@ -69,7 +69,6 @@ internal sealed class GroupWindow : Form
         ClearHover();
         group = value.Copy();
         page = Math.Max(0, Math.Min(page, (Math.Max(1, group.Items.Count) - 1) / Fan.PageSize));
-        TopMost = group.Pinned;
         Text = group.Name; AccessibleName = group.Name;
         if(hubCache!=null){hubCache.Dispose();hubCache=null;}
         if (symbol != null) symbol.Dispose();
@@ -145,7 +144,11 @@ internal sealed class GroupWindow : Form
         if (area.Width <= Fan.Hub * 2 || area.Height <= Fan.Hub * 2) { Hide(); return; }
         centerScreen = GroupPlacement.Clamp(new Point(area.Left+group.X,area.Top+group.Y),area);
         LayoutFan(area);
-        if (!Visible) Show();
+        if (!Visible)
+        {
+            Show();
+            if (!expanded) SendToBack();
+        }
     }
     void LayoutFan(Rectangle area)
     {
@@ -165,6 +168,10 @@ internal sealed class GroupWindow : Form
     }
     void SetExpanded(bool value)
     {
+        // A drag hovering over a closed group can preview its contents without
+        // pinning it. A successful drop enters edit mode on the same canvas.
+        bool raise = value && (editing || (pressed && !moving));
+        if (TopMost != raise) TopMost = raise;
         if (expanded == value) return;
         expanded = value;
         if (value) {
@@ -193,6 +200,7 @@ internal sealed class GroupWindow : Form
                 largeCanvas=false;
                 Screen screen=Screen.FromPoint(centerScreen);
                 if(screen!=null) LayoutFan(screen.WorkingArea);
+                SendToBack();
                 var cursor=Cursor.Position;
                 if(WindowFromPoint(cursor)==Handle) UpdateClosedCaption(PointToClient(cursor));
                 return;
@@ -398,6 +406,7 @@ internal sealed class GroupWindow : Form
     }
     void FinishMove(Point pointer)
     {
+        if (!expanded) SendToBack();
         var target=Screen.FromPoint(pointer);
         var center=GroupPlacement.DragCenter(pointer,dragOrigin,originalCenter,target.WorkingArea);
         if (center == originalCenter) { Reposition(); return; }
@@ -469,9 +478,21 @@ internal sealed class GroupWindow : Form
         if (paths == null) return;
         bool shortcutEdit;
         if (host.AddDropped(group, paths,out shortcutEdit))
-        { e.Effect = DragDropEffects.Copy; page = (group.Items.Count - 1) / Fan.PageSize; editing = true; if (!expanded) SetExpanded(true); else if(!shortcutEdit) ChangePage(0); }
+        {
+            e.Effect = DragDropEffects.Copy;
+            page = (group.Items.Count - 1) / Fan.PageSize;
+            editing = true;
+            if (expanded && !shortcutEdit) ChangePage(0);
+            SetExpanded(true);
+        }
         else if (!editing) SetExpanded(false);
     }
+    void ToggleEditing()
+    {
+        editing = !editing;
+        SetExpanded(editing);
+    }
+
     void ShowMenu(Point p)
     {
         if (fan == null) return;
@@ -491,7 +512,7 @@ internal sealed class GroupWindow : Form
         }
         else
         {
-            menu.Items.Add(editing ? UiText.Get("FinishEditing") : UiText.Get("Edit"), null, delegate { editing = !editing; SetExpanded(editing); });
+            menu.Items.Add(editing ? UiText.Get("FinishEditing") : UiText.Get("Edit"), null, delegate { ToggleEditing(); });
             menu.Items.Add(UiText.Get("RenameAction"), null, delegate { RenameGroup(); });
             var changeIcon = new ToolStripMenuItem(UiText.Get("ChangeIcon"));
             foreach (string key in Symbols.Keys)
@@ -526,8 +547,6 @@ internal sealed class GroupWindow : Form
             menu.Items.Add(styleMenu);
             menu.Items.Add(host.SettingsMenu());
             menu.Items.Add(new ToolStripSeparator());
-            var pin = new ToolStripMenuItem(UiText.Get("AlwaysOnTop")) { Checked = group.Pinned };
-            pin.Click += delegate { Group copy = group.Copy(); copy.Pinned = !copy.Pinned; host.Commit(copy); }; menu.Items.Add(pin);
             menu.Items.Add(UiText.Get("NewGroup"), null, delegate { host.NewGroup(invokedAt); });
             if (group.Items.Count > Fan.PageSize) { menu.Items.Add(UiText.Get("PreviousPage"), null, delegate { ChangePage(-1); }); menu.Items.Add(UiText.Get("NextPage"), null, delegate { ChangePage(1); }); }
             menu.Items.Add(new ToolStripSeparator());

@@ -16,6 +16,8 @@ Por defecto se copian los accesos. En configuración puedes activar el traslado 
 
 Activa **Ajustar el centro de los grupos a la cuadrícula de iconos del escritorio** en los ajustes. Al crear un grupo o soltarlo después de arrastrarlo con Ctrl, su centro se ajusta a la celda libre más cercana del monitor de destino. Esta opción está desactivada de forma predeterminada.
 
+Los grupos cerrados quedan detrás de las ventanas de las aplicaciones. Mantén pulsado el centro o elige **Editar** para mostrar todo el grupo por encima de las ventanas. RingPocket guarda el monitor y la posición de cada grupo para poder restaurarlos aunque Windows cambie la numeración de las pantallas.
+
 ## Actualizar RingPocket
 
 Descarga el **instalador EXE** de la [última versión](https://github.com/MaximusStalsky/RingPocket/releases/latest) y ejecútalo desde la misma cuenta de Windows para actualizar la instalación existente. Los grupos conservarán su posición en cada monitor y los accesos directos de cada grupo seguirán en el orden que elegiste.

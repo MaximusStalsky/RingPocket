@@ -39,7 +39,13 @@ internal sealed class Host : ApplicationContext
             var screen=GroupPlacement.LegacyScreen();
             foreach(var g in legacy) g.Display=screen.DeviceName;
         }
-        if(legacy.Count>0 || (!existing && !createAt.HasValue)) store.Write(groups);
+        bool migrated = false;
+        foreach (var group in groups.Where(g => string.IsNullOrEmpty(g.MonitorId)))
+        {
+            group.MonitorId = GroupPlacement.MonitorId(group.Display);
+            if (!string.IsNullOrEmpty(group.MonitorId)) migrated = true;
+        }
+        if(migrated || legacy.Count>0 || (!existing && !createAt.HasValue)) store.Write(groups);
         IntPtr handle = dispatcher.Handle;
         appIcon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         Point trayPoint=Point.Empty;
@@ -148,6 +154,7 @@ internal sealed class Host : ApplicationContext
         try { dispatcher.BeginInvoke((Action)delegate {
             if (stopping) return;
             pendingSnaps.Clear();
+            GroupPlacement.DisplaysChanged();
             foreach (var window in windows.Values)
             {
                 window.Reposition();
@@ -267,7 +274,8 @@ internal sealed class Host : ApplicationContext
         var pos = FreeSpot(area.Size, preferred, groups.Where(g=>GroupPlacement.Resolve(g).DeviceName==screen.DeviceName).ToList());
         int n = 1;
         while (groups.Any(g => g.Name == UiText.Format("NumberedGroup", n))) n++;
-        var fresh = new Group { Name = UiText.Format("NumberedGroup", n), Display=screen.DeviceName, X = pos.X, Y = pos.Y };
+        var fresh = new Group { Name = UiText.Format("NumberedGroup", n) };
+        GroupPlacement.SavePosition(fresh,screen,new Point(area.Left+pos.X,area.Top+pos.Y));
         var next = new List<Group>(groups) { fresh };
         if (!Save(next)) return;
         Display(fresh);
