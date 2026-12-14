@@ -1,5 +1,11 @@
 # Version history
 
+## 0.5.5 · Window behavior and multi-monitor layouts
+
+- Closed groups sit behind application windows. Hold the center or choose **Edit** to bring the entire group to the front. Closing the group returns it to the desktop.
+- The per-group **Always on top** option has been removed. Previously pinned groups follow the new behavior automatically.
+- RingPocket now saves a monitor identifier alongside each group's position so it can find the same display if Windows changes the monitor numbers.
+
 ## 0.5.4 · Snap group centers to the desktop grid
 
 - Enable **Snap group centers to the desktop icon grid** in Settings to align a newly created group or a group dropped with Ctrl. Placement uses the destination monitor and skips occupied cells. Existing groups keep their positions until moved.

@@ -37,6 +37,8 @@ The application and installer support English, Russian, Spanish, Brazilian Portu
 | Return a shortcut to the desktop | In Edit mode, drag it beyond the orbit onto the desktop. The app icon follows the pointer. Esc cancels. |
 | Move shortcuts into a group | In **Settings**, enable **Move shortcuts from the desktop into groups**. The default is copy. |
 
+Closed groups sit behind application windows. Hold the center or choose **Edit** to bring the entire group to the front. RingPocket remembers each group's monitor and position so it can restore your layout if Windows renumbers the displays.
+
 ## Updating RingPocket
 
 Download the **Setup EXE** from the [latest release](https://github.com/MaximusStalsky/RingPocket/releases/latest) and run it using the same Windows account as before. The installer updates your existing installation in place. Your groups stay in their positions on each monitor, and every group keeps its shortcuts in the order you set.

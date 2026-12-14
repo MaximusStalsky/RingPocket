@@ -19,6 +19,35 @@ static class GridCheck
     static extern IntPtr CreateDesktop(string name, IntPtr device, IntPtr mode, uint flags, uint access, IntPtr security);
     [DllImport("user32.dll")] static extern bool SetThreadDesktop(IntPtr desktop);
     [DllImport("user32.dll")] static extern bool CloseDesktop(IntPtr desktop);
+    [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr window, int index);
+
+    static void CheckStacking(GroupWindow window)
+    {
+        Action<bool,string> verify = (expected, step) => {
+            bool topmost = (GetWindowLong(window.Handle, -20) & 8) != 0;
+            Check(topmost == expected && window.TopMost == expected, "Unexpected window order at " + step);
+        };
+        Action<string,object[]> invoke = (name,args) => typeof(GroupWindow).GetMethod(name,Hidden).Invoke(window,args);
+        Func<MouseEventArgs> center = () => new MouseEventArgs(MouseButtons.Left,1,window.Width/2,window.Height/2,0);
+        verify(false,"startup");
+        invoke("Down",new object[]{window,center()});
+        verify(true,"hold");
+        invoke("Up",new object[]{window,center()});
+        verify(false,"release");
+        invoke("ToggleEditing",null);
+        verify(true,"edit");
+        window.Reposition();
+        verify(true,"edit after repositioning");
+        invoke("DoubleClickMouse",new object[]{window,center()});
+        verify(false,"double click");
+        invoke("ToggleEditing",null);
+        invoke("KeyPressed",new object[]{window,new KeyEventArgs(Keys.Escape)});
+        verify(false,"escape");
+        invoke("Down",new object[]{window,center()});
+        window.Capture=false;
+        verify(false,"capture loss");
+        Console.WriteLine("Native window order passed for hold, release, edit, double click, Escape and capture loss.");
+    }
 
     static void Check(bool ok, string detail) { if (!ok) throw new Exception(detail); }
     const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
@@ -46,6 +75,8 @@ static class GridCheck
                 var free = new Point(home.X + 189, home.Y + 155);
                 host.NewGroup(free);
                 Check(Groups(host)[0].X == 189 && Groups(host)[0].Y == 155,"Free creation");
+                var initialWindows = (Dictionary<string,GroupWindow>)typeof(Host).GetField("windows",Hidden).GetValue(host);
+                CheckStacking(initialWindows[Groups(host)[0].Id]);
                 snap.PerformClick();
                 Check(Groups(host)[0].X == 189 && Groups(host)[0].Y == 155,"Enabling moved an existing hub");
 

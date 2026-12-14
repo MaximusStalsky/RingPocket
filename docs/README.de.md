@@ -16,6 +16,8 @@ Standardmäßig werden Verknüpfungen kopiert. In den Einstellungen lässt sich 
 
 Aktiviere in den Einstellungen **Gruppenmitten am Symbolraster des Desktops ausrichten**. Beim Erstellen einer Gruppe oder beim Loslassen nach dem Ziehen mit Strg rastet ihre Mitte im nächstgelegenen freien Rasterfeld auf dem Zielmonitor ein. Die Option ist standardmäßig ausgeschaltet.
 
+Geschlossene Gruppen bleiben hinter den Anwendungsfenstern. Halte die Gruppenmitte gedrückt oder wähle **Bearbeiten**, um die gesamte Gruppe in den Vordergrund zu holen. RingPocket speichert für jede Gruppe den Monitor und die Position, damit es den Bildschirm auch nach einer Neunummerierung durch Windows wiedererkennt.
+
 ## RingPocket aktualisieren
 
 Lade die **Setup-EXE** der [neuesten Version](https://github.com/MaximusStalsky/RingPocket/releases/latest) herunter und führe sie mit demselben Windows-Benutzerkonto aus. Damit aktualisierst du die vorhandene Installation. Alle Gruppen bleiben auf dem jeweiligen Monitor an ihrem Platz. Die Verknüpfungen in jeder Gruppe behalten ihre Reihenfolge.

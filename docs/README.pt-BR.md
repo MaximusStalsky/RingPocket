@@ -16,6 +16,8 @@ Por padrão os atalhos são copiados. Nas configurações, é possível ativar a
 
 Nas configurações, ative **Alinhar o centro dos grupos à grade de ícones da área de trabalho**. Ao criar um grupo ou soltá-lo após arrastá-lo com Ctrl, o centro ocupa a célula livre mais próxima no monitor de destino. Essa opção vem desativada.
 
+Os grupos fechados ficam atrás das janelas dos aplicativos. Mantenha o centro pressionado ou escolha **Editar** para exibir o grupo inteiro sobre as janelas. O RingPocket salva o monitor e a posição de cada grupo para restaurá-los mesmo que o Windows altere a numeração das telas.
+
 ## Atualizar o RingPocket
 
 Baixe o **instalador EXE** da [versão mais recente](https://github.com/MaximusStalsky/RingPocket/releases/latest) e execute-o na mesma conta do Windows para atualizar a instalação existente. Os grupos continuam nas mesmas posições em cada monitor, e os atalhos de cada grupo mantêm a ordem que você definiu.
